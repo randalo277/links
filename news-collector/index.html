@@ -229,11 +229,10 @@
         feedUrl: "https://rss.golem.de/rss.php?feed=ATOM2.0"
       },
       {
-        name: "Morningstar DE",
-        siteUrl: "https://www.morningstar.de/",
-        feedUrl: "https://news.google.com/rss/search?q=site:morningstar.de&hl=de&gl=DE&ceid=DE:de"
+        name: "Morningstar",
+        siteUrl: "https://www.morningstar.com/",
+        feedUrl: "https://news.google.com/rss/search?q=site:morningstar.com&hl=en-US&gl=US&ceid=US:en"
       }
-
     ];
 
     let visibleCount = 6;
@@ -295,6 +294,22 @@
       }).join("");
     }
 
+    function parseXmlFeed(xmlText) {
+      const doc = new DOMParser().parseFromString(xmlText, "text/xml");
+      const rssItems = Array.from(doc.querySelectorAll("item"));
+      const atomEntries = Array.from(doc.querySelectorAll("entry"));
+      const nodes = rssItems.length > 0 ? rssItems : atomEntries;
+      if (nodes.length === 0) throw new Error("Keine Einträge im XML");
+
+      return nodes.map(node => {
+        const title = node.querySelector("title")?.textContent?.trim() || "Ohne Titel";
+        const linkEl = node.querySelector("link");
+        const link = linkEl?.getAttribute("href") || linkEl?.textContent?.trim() || "";
+        const rawDate = node.querySelector("pubDate, updated, published")?.textContent?.trim() || "";
+        return { title, link, pubDate: formatDate(rawDate) };
+      });
+    }
+
     async function fetchViaRss2Json(feedUrl) {
       const url = `https://api.rss2json.com/v1/api.json?rss_url=${encodeURIComponent(feedUrl)}`;
       const res = await fetch(url);
@@ -316,20 +331,15 @@
       if (!res.ok) throw new Error(`HTTP ${res.status}`);
       const wrapper = await res.json();
       if (!wrapper.contents) throw new Error("Leere Antwort");
+      return parseXmlFeed(wrapper.contents);
+    }
 
-      const doc = new DOMParser().parseFromString(wrapper.contents, "text/xml");
-      const rssItems = Array.from(doc.querySelectorAll("item"));
-      const atomEntries = Array.from(doc.querySelectorAll("entry"));
-      const nodes = rssItems.length > 0 ? rssItems : atomEntries;
-      if (nodes.length === 0) throw new Error("Keine Einträge im XML");
-
-      return nodes.map(node => {
-        const title = node.querySelector("title")?.textContent?.trim() || "Ohne Titel";
-        const linkEl = node.querySelector("link");
-        const link = linkEl?.getAttribute("href") || linkEl?.textContent?.trim() || "";
-        const rawDate = node.querySelector("pubDate, updated, published")?.textContent?.trim() || "";
-        return { title, link, pubDate: formatDate(rawDate) };
-      });
+    async function fetchViaCorsProxyXml(feedUrl) {
+      const url = `https://corsproxy.io/?${encodeURIComponent(feedUrl)}`;
+      const res = await fetch(url);
+      if (!res.ok) throw new Error(`HTTP ${res.status}`);
+      const xmlText = await res.text();
+      return parseXmlFeed(xmlText);
     }
 
     function formatDate(raw) {
@@ -343,17 +353,29 @@
       feedStates[src.feedUrl] = { loading: true, items: [], error: null };
       renderBoard();
 
-      try {
-        let items;
+      const loaders = [
+        () => fetchViaRss2Json(src.feedUrl),
+        () => fetchViaAllOriginsXml(src.feedUrl),
+        () => fetchViaCorsProxyXml(src.feedUrl)
+      ];
+
+      let lastErr = null;
+      for (const loadFn of loaders) {
         try {
-          items = await fetchViaRss2Json(src.feedUrl);
-        } catch {
-          items = await fetchViaAllOriginsXml(src.feedUrl);
+          const items = await loadFn();
+          feedStates[src.feedUrl] = { loading: false, items, error: null };
+          renderBoard();
+          return;
+        } catch (err) {
+          lastErr = err;
         }
-        feedStates[src.feedUrl] = { loading: false, items, error: null };
-      } catch (err) {
-        feedStates[src.feedUrl] = { loading: false, items: [], error: err.message || "Fehler" };
       }
+
+      feedStates[src.feedUrl] = {
+        loading: false,
+        items: [],
+        error: lastErr?.message || "Fehler"
+      };
       renderBoard();
     }
 
