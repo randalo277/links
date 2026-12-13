@@ -1,485 +1,104 @@
 <!DOCTYPE html>
 <html lang="de">
 <head>
-  <meta charset="utf-8" />
-  <title>Kite-Spots World Map</title>
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-
-  <!-- Leaflet & MarkerCluster Stylesheets -->
-  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
-  <link rel="stylesheet" href="https://unpkg.com/leaflet.markercluster@1.5.3/dist/MarkerCluster.css" />
-  <link rel="stylesheet" href="https://unpkg.com/leaflet.markercluster@1.5.3/dist/MarkerCluster.Default.css" />
-
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Projekte &amp; Tools – randalo277</title>
   <style>
-    html, body {
-      width: 100%;
-      height: 100%;
+    :root {
+      --bg: #0b1120;
+      --panel: #151e32;
+      --border: #2c3b59;
+      --text: #f1f5f9;
+      --muted: #94a3b8;
+      --accent: #38bdf8;
+    }
+    * { box-sizing: border-box; }
+    body {
       margin: 0;
-      padding: 0;
-      overflow: hidden;
-      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-    }
-
-    #map {
-      width: 100%;
-      height: 100%;
-      position: absolute;
-      top: 0;
-      bottom: 0;
-      left: 0;
-      right: 0;
-      z-index: 1;
-    }
-
-    /* Steuerungs-Container */
-    .controls-container {
-      position: absolute;
-      top: 16px;
-      left: 50%;
-      transform: translateX(-50%);
-      z-index: 1000;
-      width: 90%;
-      max-width: 400px;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
       display: flex;
-      flex-direction: column;
-      align-items: center;
-      gap: 8px;
-    }
-
-    .search-box-wrapper {
-      position: relative;
-      width: 100%;
-    }
-
-    .search-input {
-      width: 100%;
-      box-sizing: border-box;
-      padding: 10px 16px 10px 38px;
-      font-size: 14px;
-      border: 1px solid rgba(0, 0, 0, 0.1);
-      border-radius: 24px;
-      background: rgba(255, 255, 255, 0.95);
-      backdrop-filter: blur(6px);
-      box-shadow: 0 4px 14px rgba(0, 0, 0, 0.2);
-      outline: none;
-    }
-
-    .search-icon {
-      position: absolute;
-      left: 14px;
-      top: 50%;
-      transform: translateY(-50%);
-      font-size: 14px;
-      color: #64748b;
-      pointer-events: none;
-    }
-
-    .search-results {
-      position: absolute;
-      top: 46px;
-      left: 0;
-      right: 0;
-      background: #ffffff;
-      border-radius: 12px;
-      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.2);
-      max-height: 280px;
-      overflow-y: auto;
-      display: none;
-      z-index: 1001;
-      padding: 4px 0;
-    }
-
-    .result-item {
-      padding: 8px 16px;
-      font-size: 13px;
-      color: #1e293b;
-      cursor: pointer;
-      border-bottom: 1px solid #f1f5f9;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-    }
-
-    .result-item:hover {
-      background: #f8fafc;
-      color: #0284c7;
-    }
-
-    .result-item small {
-      color: #94a3b8;
-      font-size: 11px;
-    }
-
-    .status-badge {
-      background: rgba(255, 255, 255, 0.95);
-      backdrop-filter: blur(4px);
-      padding: 6px 16px;
-      border-radius: 20px;
-      font-size: 12px;
-      font-weight: 600;
-      color: #0f172a;
-      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.15);
-    }
-
-    /* Standort-Button */
-    .locate-btn {
-      position: absolute;
-      bottom: 24px;
-      right: 20px;
-      z-index: 1000;
-      width: 48px;
-      height: 48px;
-      background: #ffffff;
-      border-radius: 50%;
-      box-shadow: 0 4px 14px rgba(0, 0, 0, 0.25);
-      display: flex;
-      align-items: center;
       justify-content: center;
-      cursor: pointer;
-      border: none;
-      outline: none;
-      font-size: 22px;
-      transition: transform 0.1s ease;
+      align-items: center;
+      min-height: 100vh;
+      padding: 24px;
     }
-
-    .locate-btn:active {
-      transform: scale(0.92);
+    .wrap {
+      max-width: 720px;
+      width: 100%;
     }
-
-    /* Pulsierender Standort-Marker */
-    .user-location-marker {
-      width: 16px;
-      height: 16px;
-      background: #2563eb;
-      border: 3px solid #ffffff;
-      border-radius: 50%;
-      box-shadow: 0 0 0 2px rgba(37, 99, 235, 0.4);
-      animation: pulse 2s infinite;
+    h1 {
+      margin: 0 0 6px;
+      font-size: 1.6rem;
+      color: var(--accent);
     }
-
-    @keyframes pulse {
-      0% { box-shadow: 0 0 0 0 rgba(37, 99, 235, 0.7); }
-      70% { box-shadow: 0 0 0 14px rgba(37, 99, 235, 0); }
-      100% { box-shadow: 0 0 0 0 rgba(37, 99, 235, 0); }
+    p.sub {
+      margin: 0 0 24px;
+      color: var(--muted);
+      font-size: 0.92rem;
     }
-
-    /* Spot-Popup & Buttons */
-    .spot-popup {
-      font-size: 13px;
-      min-width: 220px;
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+      gap: 16px;
     }
-
-    .spot-popup h4 {
-      margin: 0 0 8px 0;
-      color: #0f172a;
-      font-size: 15px;
-      border-bottom: 1px solid #f1f5f9;
-      padding-bottom: 4px;
-    }
-
-    .spot-weather-info {
-      margin: 8px 0;
-      line-height: 1.5;
-    }
-
-    .wind-badge {
-      background: #e0f2fe;
-      color: #0369a1;
-      padding: 2px 6px;
-      border-radius: 4px;
-      font-weight: 700;
-    }
-
-    .popup-actions {
+    a.card {
       display: flex;
       flex-direction: column;
-      gap: 6px;
-      margin-top: 10px;
-      padding-top: 8px;
-      border-top: 1px solid #e2e8f0;
-    }
-
-    .popup-btn {
-      display: block;
+      justify-content: space-between;
+      gap: 12px;
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 20px;
       text-decoration: none;
-      font-size: 12px;
-      font-weight: 600;
-      padding: 7px 10px;
-      border-radius: 6px;
-      text-align: center;
-      transition: opacity 0.15s ease;
+      color: inherit;
+      transition: border-color 0.15s, transform 0.15s;
     }
-
-    .popup-btn:active {
-      opacity: 0.85;
+    a.card:hover {
+      border-color: var(--accent);
+      transform: translateY(-2px);
     }
-
-    .btn-navi-apple {
-      background: #0f172a;
-      color: #ffffff !important;
+    .card h2 {
+      margin: 0 0 8px;
+      font-size: 1.12rem;
+      color: #f8fafc;
     }
-
-    .btn-navi-google {
-      background: #16a34a;
-      color: #ffffff !important;
+    .card p {
+      margin: 0;
+      font-size: 0.88rem;
+      color: var(--muted);
+      line-height: 1.45;
     }
-
-    .btn-windfinder {
-      background: #0284c7;
-      color: #ffffff !important;
-    }
-
-    .btn-windy {
-      background: #ea580c;
-      color: #ffffff !important;
+    .path {
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 0.78rem;
+      color: var(--accent);
     }
   </style>
 </head>
 <body>
-
-<div class="controls-container">
-  <div class="search-box-wrapper">
-    <span class="search-icon">🔍</span>
-    <input 
-      type="text" 
-      id="spotSearchInput" 
-      class="search-input" 
-      placeholder="Spot suchen..." 
-      autocomplete="off"
-    />
-    <div id="searchResults" class="search-results"></div>
-  </div>
-  <div id="statusBadge" class="status-badge">Lade Spots...</div>
-</div>
-
-<button id="locateBtn" class="locate-btn" title="Mein Standort">🎯</button>
-
-<div id="map"></div>
-
-<!-- Leaflet & MarkerCluster Scripts -->
-<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
-<script src="https://unpkg.com/leaflet.markercluster@1.5.3/dist/leaflet.markercluster.js"></script>
-
-<!-- Lokale Kitespot-Daten -->
-<script src="./spots.js"></script>
-
-<script>
-  document.addEventListener('DOMContentLoaded', () => {
-    const statusBadge = document.getElementById('statusBadge');
-    const searchInput = document.getElementById('spotSearchInput');
-    const searchResults = document.getElementById('searchResults');
-    const locateBtn = document.getElementById('locateBtn');
-
-    // Karte initialisieren (Standardfokus auf Nordeuropa)
-    const map = L.map('map', {
-      center: [53.8, 8.5],
-      zoom: 7
-    });
-
-    L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
-      maxZoom: 19,
-      attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>'
-    }).addTo(map);
-
-    setTimeout(() => { map.invalidateSize(); }, 200);
-
-    const markers = L.markerClusterGroup({
-      chunkedLoading: true,
-      maxClusterRadius: 45,
-      showCoverageOnHover: false
-    });
-    map.addLayer(markers);
-
-    // Wetter- & Navigations-Popup für Spots
-    function attachSpotPopup(marker, lat, lon, name) {
-      marker.on('click', async () => {
-        const encodedName = encodeURIComponent(name);
-        
-        // Direkte Routen-URLs
-        const appleMapsUrl = `maps://?daddr=${lat},${lon}&q=${encodedName}`;
-        const googleMapsUrl = `https://www.google.com/maps/dir/?api=1&destination=${lat},${lon}`;
-        
-        // Wind-Dienste
-        const windfinderUrl = `https://www.windfinder.com/#11/${lat}/${lon}`;
-        const windyUrl = `https://www.windy.com/?${lat},${lon},11`;
-
-        const renderPopup = (windHtml) => `
-          <div class="spot-popup">
-            <h4>${name}</h4>
-            <div class="spot-weather-info">${windHtml}</div>
-            <div class="popup-actions">
-              <a href="${appleMapsUrl}" class="popup-btn btn-navi-apple">🧭 Apple Karten Navigation</a>
-              <a href="${googleMapsUrl}" target="_blank" rel="noopener" class="popup-btn btn-navi-google">📍 Google Maps Route ↗</a>
-              <a href="${windfinderUrl}" target="_blank" rel="noopener" class="popup-btn btn-windfinder">💨 Windfinder ↗</a>
-              <a href="${windyUrl}" target="_blank" rel="noopener" class="popup-btn btn-windy">🌐 Windy ↗</a>
-            </div>
-          </div>
-        `;
-
-        marker.bindPopup(renderPopup('<em>Lade Winddaten...</em>')).openPopup();
-
-        try {
-          const res = await fetch(`https://api.open-meteo.com/v1/forecast?latitude=${lat}&longitude=${lon}&current=wind_speed_10m,wind_direction_10m,wind_gusts_10m&wind_speed_unit=kn`);
-          const data = await res.json();
-          const cur = data.current;
-
-          const windDetails = `
-            Wind: <span class="wind-badge">${Math.round(cur.wind_speed_10m)} kn</span><br>
-            Böen: <strong>${Math.round(cur.wind_gusts_10m)} kn</strong><br>
-            Richtung: <strong>${cur.wind_direction_10m}°</strong>
-          `;
-
-          marker.setPopupContent(renderPopup(windDetails));
-        } catch (err) {
-          marker.setPopupContent(renderPopup('<span style="color: #ef4444;">Wetterdaten nicht erreichbar</span>'));
-        }
-      });
-    }
-
-    // Spots aus SPOTS_DATA laden
-    const spotRegistry = [];
-    const markerList = [];
-
-    if (typeof SPOTS_DATA !== 'undefined') {
-      const list = Array.isArray(SPOTS_DATA) ? SPOTS_DATA : (SPOTS_DATA.elements || []);
-      list.forEach(item => {
-        const lat = item.lat || (item.center && item.center.lat);
-        const lon = item.lon || (item.center && item.center.lon);
-        if (!lat || !lon) return;
-
-        const name = item.name || (item.tags && (item.tags.name || item.tags.description)) || "Kitespot";
-        const marker = L.marker([lat, lon]);
-        attachSpotPopup(marker, lat, lon, name);
-        markerList.push(marker);
-        spotRegistry.push({ name, lat, lon, marker });
-      });
-
-      markers.addLayers(markerList);
-      statusBadge.innerText = `✔ ${markerList.length.toLocaleString('de-DE')} Spots geladen`;
-      setTimeout(() => { statusBadge.style.display = 'none'; }, 2500);
-    } else {
-      statusBadge.innerText = "⚠️ Keine spots.js gefunden";
-    }
-
-    // Standort-Funktionalität
-    let userMarker = null;
-    let userAccuracyCircle = null;
-
-    const userIcon = L.divIcon({
-      className: 'user-location-marker-container',
-      html: '<div class="user-location-marker"></div>',
-      iconSize: [16, 16],
-      iconAnchor: [8, 8]
-    });
-
-    function locateUser(zoomToLocation = true) {
-      if (!navigator.geolocation) {
-        alert("Geolocation wird von deinem Browser nicht unterstützt.");
-        return;
-      }
-
-      statusBadge.innerText = "Ortung läuft...";
-      statusBadge.style.display = 'block';
-
-      navigator.geolocation.getCurrentPosition(
-        (pos) => {
-          const lat = pos.coords.latitude;
-          const lon = pos.coords.longitude;
-          const accuracy = pos.coords.accuracy;
-
-          if (userMarker) {
-            userMarker.setLatLng([lat, lon]);
-            userAccuracyCircle.setLatLng([lat, lon]).setRadius(accuracy);
-          } else {
-            userAccuracyCircle = L.circle([lat, lon], {
-              radius: accuracy,
-              color: '#3b82f6',
-              fillColor: '#60a5fa',
-              fillOpacity: 0.15,
-              weight: 1
-            }).addTo(map);
-
-            userMarker = L.marker([lat, lon], { icon: userIcon, zIndexOffset: 1000 }).addTo(map);
-            userMarker.bindPopup("<strong>Dein Standort</strong>");
-          }
-
-          if (zoomToLocation) {
-            map.flyTo([lat, lon], 10, { duration: 1.5 });
-          }
-
-          statusBadge.innerText = "Standort gefunden";
-          setTimeout(() => { statusBadge.style.display = 'none'; }, 2000);
-        },
-        (err) => {
-          statusBadge.style.display = 'none';
-          console.warn("Standortabfrage verweigert oder nicht erreichbar:", err.message);
-        },
-        { enableHighAccuracy: true, timeout: 8000 }
-      );
-    }
-
-    // Beim Laden automatisch zentrieren
-    locateUser(true);
-
-    // Manuell per Klick auf den Zielkreuz-Button zentrieren
-    locateBtn.addEventListener('click', () => {
-      locateUser(true);
-    });
-
-    // Autocomplete Suche
-    searchInput.addEventListener('input', (e) => {
-      const term = e.target.value.trim().toLowerCase();
-      if (term.length < 2) {
-        searchResults.style.display = 'none';
-        searchResults.innerHTML = '';
-        return;
-      }
-
-      const matches = spotRegistry
-        .filter(item => item.name.toLowerCase().includes(term))
-        .slice(0, 10);
-
-      if (matches.length === 0) {
-        searchResults.innerHTML = '<div class="result-item" style="color: #94a3b8; cursor: default;">Keine Treffer</div>';
-        searchResults.style.display = 'block';
-        return;
-      }
-
-      searchResults.innerHTML = matches.map((item, idx) => `
-        <div class="result-item" data-idx="${idx}">
-          <span>${item.name}</span>
-          <small>${item.lat.toFixed(2)}, ${item.lon.toFixed(2)}</small>
+  <div class="wrap">
+    <h1>Web-Tools &amp; Projekte</h1>
+    <p class="sub">Direkter Einstieg in die Unterordner</p>
+    <div class="grid">
+      <a class="card" href="./kitespots/">
+        <div>
+          <h2>🌊 Kitesurf-Spots</h2>
+          <p>Interaktive Spot-Karte mit Winddaten und Navigation.</p>
         </div>
-      `).join('');
-
-      searchResults.style.display = 'block';
-
-      searchResults.querySelectorAll('.result-item').forEach(el => {
-        el.addEventListener('click', () => {
-          const idx = el.getAttribute('data-idx');
-          const target = matches[idx];
-
-          if (target) {
-            searchResults.style.display = 'none';
-            searchInput.value = target.name;
-            map.flyTo([target.lat, target.lon], 13, { duration: 1.2 });
-
-            setTimeout(() => {
-              markers.zoomToShowLayer(target.marker, () => {
-                target.marker.fire('click');
-              });
-            }, 1250);
-          }
-        });
-      });
-    });
-
-    document.addEventListener('click', (e) => {
-      if (!e.target.closest('.search-box-wrapper')) {
-        searchResults.style.display = 'none';
-      }
-    });
-  });
-</script>
+        <span class="path">./kitespots/ →</span>
+      </a>
+      <a class="card" href="./kisten-studio/">
+        <div>
+          <h2>📦 Waben-Kisten Studio</h2>
+          <p>Parametrische Kisten mit Wabenmuster, Fächern sowie STL- und OpenSCAD-Export.</p>
+        </div>
+        <span class="path">./kisten-studio/ →</span>
+      </a>
+    </div>
+  </div>
 </body>
 </html>
