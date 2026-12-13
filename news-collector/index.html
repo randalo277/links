@@ -95,22 +95,24 @@
 
     .board {
       display: grid;
-      grid-template-columns: repeat(6, minmax(220px, 1fr));
-      gap: 12px;
+      grid-template-columns: repeat(3, minmax(260px, 1fr));
+      gap: 14px;
       padding: 14px;
       align-items: start;
     }
-    .board.cols-5 { grid-template-columns: repeat(5, minmax(230px, 1fr)); }
-    .board.cols-4 { grid-template-columns: repeat(4, minmax(250px, 1fr)); }
+    .board.cols-4 { grid-template-columns: repeat(4, minmax(240px, 1fr)); }
+    .board.cols-5 { grid-template-columns: repeat(5, minmax(220px, 1fr)); }
+    .board.cols-9 { grid-template-columns: repeat(9, minmax(200px, 1fr)); }
 
-    @media (max-width: 1440px) {
-      .board, .board.cols-5 { grid-template-columns: repeat(3, minmax(250px, 1fr)); }
+    @media (max-width: 1100px) {
+      .board, .board.cols-4, .board.cols-5, .board.cols-9 {
+        grid-template-columns: repeat(2, minmax(240px, 1fr));
+      }
     }
-    @media (max-width: 900px) {
-      .board, .board.cols-5, .board.cols-4 { grid-template-columns: repeat(2, minmax(240px, 1fr)); }
-    }
-    @media (max-width: 600px) {
-      .board, .board.cols-5, .board.cols-4 { grid-template-columns: 1fr; }
+    @media (max-width: 640px) {
+      .board, .board.cols-4, .board.cols-5, .board.cols-9 {
+        grid-template-columns: 1fr;
+      }
     }
 
     .column {
@@ -120,6 +122,9 @@
       overflow: hidden;
       display: flex;
       flex-direction: column;
+      max-height: 460px;
+    }
+    .board.cols-9 .column {
       max-height: calc(100vh - 84px);
     }
     .col-head {
@@ -192,9 +197,10 @@
     </div>
     <div class="controls">
       <input type="search" id="searchInput" placeholder="Schlagzeilen filtern...">
+      <button id="btn3" class="active" onclick="setCols(3)">3×3 Raster</button>
       <button id="btn4" onclick="setCols(4)">4 Spalten</button>
       <button id="btn5" onclick="setCols(5)">5 Spalten</button>
-      <button id="btn6" class="active" onclick="setCols(6)">6 Spalten</button>
+      <button id="btn9" onclick="setCols(9)">9 Spalten</button>
       <button onclick="loadAllFeeds()">↻ Aktualisieren</button>
     </div>
   </header>
@@ -232,31 +238,44 @@
         name: "Morningstar",
         siteUrl: "https://www.morningstar.com/",
         feedUrl: "https://news.google.com/rss/search?q=site:morningstar.com&hl=en-US&gl=US&ceid=US:en"
+      },
+      {
+        name: "Gizmodo",
+        siteUrl: "https://gizmodo.com/",
+        feedUrl: "https://gizmodo.com/feed"
+      },
+      {
+        name: "CHIP.de",
+        siteUrl: "https://www.chip.de/",
+        feedUrl: "https://www.chip.de/rss/rss_topnews.xml"
+      },
+      {
+        name: "AUTO BILD",
+        siteUrl: "https://www.autobild.de/",
+        feedUrl: "https://www.autobild.de/rss/22590661.xml"
       }
     ];
 
-    let visibleCount = 6;
     let feedStates = {};
 
     function setCols(n) {
-      visibleCount = n;
       const board = document.getElementById("board");
-      board.classList.remove("cols-4", "cols-5");
+      board.classList.remove("cols-4", "cols-5", "cols-9");
       if (n === 4) board.classList.add("cols-4");
       if (n === 5) board.classList.add("cols-5");
+      if (n === 9) board.classList.add("cols-9");
 
-      document.getElementById("btn4").classList.toggle("active", n === 4);
-      document.getElementById("btn5").classList.toggle("active", n === 5);
-      document.getElementById("btn6").classList.toggle("active", n === 6);
-      renderBoard();
+      ["btn3", "btn4", "btn5", "btn9"].forEach(id => {
+        document.getElementById(id).classList.remove("active");
+      });
+      document.getElementById(`btn${n}`).classList.add("active");
     }
 
     function renderBoard() {
       const query = document.getElementById("searchInput").value.trim().toLowerCase();
       const board = document.getElementById("board");
-      const activeSources = SOURCES.slice(0, visibleCount);
 
-      board.innerHTML = activeSources.map(src => {
+      board.innerHTML = SOURCES.map(src => {
         const state = feedStates[src.feedUrl] || { loading: true, items: [], error: null };
         let bodyHtml = "";
 
