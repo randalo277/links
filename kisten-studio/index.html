@@ -16,6 +16,7 @@
       --ok: #22c55e;
       --warn: #f59e0b;
       --handle: #fbbf24;
+      --sub: #a78bfa;
     }
     * { box-sizing: border-box; }
     body {
@@ -89,7 +90,7 @@
       padding: 16px;
       display: flex;
       flex-direction: column;
-      gap: 13px;
+      gap: 12px;
       height: fit-content;
     }
     .section-title {
@@ -104,12 +105,12 @@
     .field {
       display: flex;
       flex-direction: column;
-      gap: 5px;
+      gap: 4px;
     }
     .field-row {
       display: flex;
       justify-content: space-between;
-      font-size: 0.84rem;
+      font-size: 0.83rem;
     }
     .field-row span.val {
       color: var(--accent);
@@ -136,9 +137,9 @@
       background: var(--panel-hover);
       color: var(--text);
       border: 1px solid var(--border);
-      padding: 8px 11px;
+      padding: 7px 10px;
       border-radius: 8px;
-      font-size: 0.84rem;
+      font-size: 0.82rem;
       font-weight: 600;
       cursor: pointer;
       transition: border-color 0.15s, background 0.15s;
@@ -148,6 +149,11 @@
       background: rgba(251, 191, 36, 0.18);
       border-color: var(--handle);
       color: #fde68a;
+    }
+    button.sub-active {
+      background: rgba(167, 139, 250, 0.2);
+      border-color: var(--sub);
+      color: #ddd6fe;
     }
     button.primary {
       background: var(--accent);
@@ -182,38 +188,56 @@
       border-bottom: 1px solid var(--border);
       background: rgba(11, 17, 32, 0.45);
     }
+    .sub-toolbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+      padding: 8px 14px;
+      border-bottom: 1px solid var(--border);
+      background: rgba(167, 139, 250, 0.06);
+    }
     .tool-group {
       display: flex;
       align-items: center;
       gap: 6px;
       flex-wrap: wrap;
-      font-size: 0.8rem;
+      font-size: 0.79rem;
     }
     .tool-label {
       color: var(--muted);
-      font-size: 0.78rem;
+      font-size: 0.77rem;
       margin-right: 2px;
+    }
+    .cell-tag {
+      color: #ddd6fe;
+      background: rgba(167, 139, 250, 0.16);
+      border: 1px solid rgba(167, 139, 250, 0.4);
+      padding: 3px 8px;
+      border-radius: 6px;
+      font-weight: 600;
+      font-size: 0.77rem;
     }
     .tool-btn {
       padding: 5px 9px;
-      font-size: 0.78rem;
+      font-size: 0.77rem;
       border-radius: 6px;
     }
     canvas {
       width: 100%;
-      height: 450px;
+      height: 460px;
       display: block;
       cursor: grab;
     }
-    canvas.mode-dividers { cursor: crosshair; }
     canvas.dragging-wall { cursor: ew-resize; }
     .canvas-hint {
       position: absolute;
       bottom: 10px;
       left: 12px;
-      font-size: 0.75rem;
+      font-size: 0.74rem;
       color: var(--muted);
-      background: rgba(11, 17, 32, 0.8);
+      background: rgba(11, 17, 32, 0.84);
       padding: 5px 9px;
       border-radius: 6px;
       pointer-events: none;
@@ -323,29 +347,40 @@
       <div class="canvas-card">
         <div class="canvas-toolbar">
           <div class="tool-group">
-            <span class="tool-label">Grafik-Modus:</span>
-            <button class="tool-btn active" id="modeOrbit" onclick="setInteractionMode('orbit')">🔄 Drehen / Zoom</button>
-            <button class="tool-btn" id="modeWalls" onclick="setInteractionMode('walls')">↔ Wände schieben</button>
+            <span class="tool-label">Haupt-Teiler:</span>
+            <button class="tool-btn" onclick="addMainDivider('x')">+ X</button>
+            <button class="tool-btn" onclick="removeMainDivider('x')">− X</button>
+            <span class="tool-label" style="margin-left:4px;">Y:</span>
+            <button class="tool-btn" onclick="addMainDivider('y')">+ Y</button>
+            <button class="tool-btn" onclick="removeMainDivider('y')">− Y</button>
+            <button class="tool-btn" onclick="resetAllDividers()">Gleichmäßig</button>
+          </div>
+          <div class="tool-group" id="cellButtons"></div>
+        </div>
+
+        <div class="sub-toolbar">
+          <div class="tool-group">
+            <span class="cell-tag" id="activeCellLabel">Aktives Feld: #1</span>
+            <span class="tool-label">Unter-Unterteilung:</span>
+            <button class="tool-btn sub-active" onclick="addSubDivider('x')">+ Sub-X</button>
+            <button class="tool-btn sub-active" onclick="removeSubDivider('x')">− Sub-X</button>
+            <button class="tool-btn sub-active" onclick="addSubDivider('y')">+ Sub-Y</button>
+            <button class="tool-btn sub-active" onclick="removeSubDivider('y')">− Sub-Y</button>
           </div>
           <div class="tool-group">
-            <span class="tool-label">Teiler X:</span>
-            <button class="tool-btn" onclick="addDivider('x')">+ X</button>
-            <button class="tool-btn" onclick="removeDivider('x')">− X</button>
-            <span class="tool-label" style="margin-left:6px;">Teiler Y:</span>
-            <button class="tool-btn" onclick="addDivider('y')">+ Y</button>
-            <button class="tool-btn" onclick="removeDivider('y')">− Y</button>
-            <button class="tool-btn" onclick="resetDividers()">Gleichmäßig</button>
+            <span class="tool-label" id="subSummary">Sub-X: 0 · Sub-Y: 0</span>
           </div>
         </div>
+
         <canvas id="previewCanvas"></canvas>
-        <div class="canvas-hint" id="canvasHint">
-          Modus „Drehen / Zoom“: Ziehen = Drehen, Scrollen = Zoom · Gelbe Punkte auf Trennwänden lassen sich direkt schieben
+        <div class="canvas-hint">
+          Klick ins Feld = Feld wählen · Gelb/Blau = Hauptwände schieben · Lila = Unter-Unterwände schieben · Leerfläche ziehen = Drehen
         </div>
       </div>
 
       <div class="code-card">
         <div class="code-head">
-          <h2>Generierter OpenSCAD-Code (Manifold / Boden &amp; Wände verzahnt)</h2>
+          <h2>Generierter OpenSCAD-Code (Haupt- &amp; Unter-Unterteilungen)</h2>
           <button onclick="copySCAD()" style="padding:5px 10px;font-size:0.78rem;">Code kopieren</button>
         </div>
         <pre id="scadOutput"></pre>
@@ -356,22 +391,67 @@
   <script>
     const IDS = ["breite", "tiefe", "hoehe", "wand", "boden", "wabeD", "steg", "randUnten", "randOben"];
 
-    // Relative Positionen (0..1) der Trennwände innerhalb des Innenraums
-    let dividersX = [];
-    let dividersY = [];
+    // Hauptteiler (relative Positionen 0..1 im Innenraum)
+    let dividersX = [0.5];
+    let dividersY = [0.5];
 
-    let interactionMode = "orbit"; // 'orbit' | 'walls'
+    // Individuelle Unter-Unterteilungen pro Hauptfach: key = "ix:iy" -> { subX: [0..1], subY: [0..1] }
+    let subDividers = {};
+    let selectedCell = { ix: 0, iy: 0 };
+
     let rotX = 0.62;
     let rotZ = -0.65;
     let zoom = 1.0;
 
-    let isDragging = false;
-    let draggedDivider = null; // { axis: 'x' | 'y', index: number }
+    let isOrbiting = false;
+    let draggedHandle = null; // { kind: 'main' | 'sub', axis: 'x' | 'y', index: number, cellKey?: string }
     let lastMouse = { x: 0, y: 0 };
     let projectedHandles = [];
+    let projectedCells = [];
+
+    function getCellKey(ix, iy) {
+      return `${ix}:${iy}`;
+    }
+
+    function ensureCellSub(ix, iy) {
+      const key = getCellKey(ix, iy);
+      if (!subDividers[key]) {
+        subDividers[key] = { subX: [], subY: [] };
+      }
+      return subDividers[key];
+    }
+
+    function getCellsBounds(p) {
+      const inB = Math.max(10, p.breite - 2 * p.wand);
+      const inT = Math.max(10, p.tiefe - 2 * p.wand);
+      const xStops = [0, ...p.dividersX.slice().sort((a, b) => a - b), 1];
+      const yStops = [0, ...p.dividersY.slice().sort((a, b) => a - b), 1];
+
+      const cells = [];
+      let num = 1;
+      for (let iy = 0; iy < yStops.length - 1; iy++) {
+        for (let ix = 0; ix < xStops.length - 1; ix++) {
+          const x0 = p.wand + xStops[ix] * inB;
+          const x1 = p.wand + xStops[ix + 1] * inB;
+          const y0 = p.wand + yStops[iy] * inT;
+          const y1 = p.wand + yStops[iy + 1] * inT;
+          const sub = ensureCellSub(ix, iy);
+          cells.push({
+            num: num++,
+            ix,
+            iy,
+            key: getCellKey(ix, iy),
+            x0, x1, y0, y1,
+            subX: [...sub.subX],
+            subY: [...sub.subY]
+          });
+        }
+      }
+      return cells;
+    }
 
     function getParams() {
-      return {
+      const base = {
         breite: parseFloat(document.getElementById("breite").value),
         tiefe: parseFloat(document.getElementById("tiefe").value),
         hoehe: parseFloat(document.getElementById("hoehe").value),
@@ -384,38 +464,29 @@
         dividersX: [...dividersX],
         dividersY: [...dividersY]
       };
-    }
-
-    function setInteractionMode(mode) {
-      interactionMode = mode;
-      document.getElementById("modeOrbit").classList.toggle("active", mode === "orbit");
-      document.getElementById("modeWalls").classList.toggle("active", mode === "walls");
-      const canvas = document.getElementById("previewCanvas");
-      canvas.classList.toggle("mode-dividers", mode === "walls");
-      document.getElementById("canvasHint").textContent = mode === "walls"
-        ? "Modus „Wände schieben“: Gelbe Trennwand-Griffe direkt mit der Maus ziehen · +X / +Y fügt neue Wände ein"
-        : "Modus „Drehen / Zoom“: Ziehen = Drehen, Scrollen = Zoom · Gelbe Griffe an Trennwänden sind jederzeit verschiebbar";
+      base.cells = getCellsBounds(base);
+      return base;
     }
 
     function redistributeEvenly(arr) {
-      const n = arr.length;
-      for (let i = 0; i < n; i++) {
-        arr[i] = (i + 1) / (n + 1);
+      for (let i = 0; i < arr.length; i++) {
+        arr[i] = (i + 1) / (arr.length + 1);
       }
     }
 
-    function addDivider(axis) {
-      if (axis === "x" && dividersX.length < 6) {
+    function addMainDivider(axis) {
+      if (axis === "x" && dividersX.length < 4) {
         dividersX.push(0.5);
         redistributeEvenly(dividersX);
-      } else if (axis === "y" && dividersY.length < 6) {
+      } else if (axis === "y" && dividersY.length < 4) {
         dividersY.push(0.5);
         redistributeEvenly(dividersY);
       }
+      selectedCell = { ix: 0, iy: 0 };
       updateAll();
     }
 
-    function removeDivider(axis) {
+    function removeMainDivider(axis) {
       if (axis === "x" && dividersX.length > 0) {
         dividersX.pop();
         redistributeEvenly(dividersX);
@@ -423,12 +494,46 @@
         dividersY.pop();
         redistributeEvenly(dividersY);
       }
+      selectedCell = { ix: 0, iy: 0 };
       updateAll();
     }
 
-    function resetDividers() {
+    function addSubDivider(axis) {
+      const sub = ensureCellSub(selectedCell.ix, selectedCell.iy);
+      if (axis === "x" && sub.subX.length < 4) {
+        sub.subX.push(0.5);
+        redistributeEvenly(sub.subX);
+      } else if (axis === "y" && sub.subY.length < 4) {
+        sub.subY.push(0.5);
+        redistributeEvenly(sub.subY);
+      }
+      updateAll();
+    }
+
+    function removeSubDivider(axis) {
+      const sub = ensureCellSub(selectedCell.ix, selectedCell.iy);
+      if (axis === "x" && sub.subX.length > 0) {
+        sub.subX.pop();
+        redistributeEvenly(sub.subX);
+      } else if (axis === "y" && sub.subY.length > 0) {
+        sub.subY.pop();
+        redistributeEvenly(sub.subY);
+      }
+      updateAll();
+    }
+
+    function resetAllDividers() {
       redistributeEvenly(dividersX);
       redistributeEvenly(dividersY);
+      Object.values(subDividers).forEach(s => {
+        redistributeEvenly(s.subX);
+        redistributeEvenly(s.subY);
+      });
+      updateAll();
+    }
+
+    function selectCell(ix, iy) {
+      selectedCell = { ix, iy };
       updateAll();
     }
 
@@ -451,20 +556,47 @@
         badge.textContent = `Achtung: Maß nahe Limit (${p.breite} × ${p.tiefe} mm)`;
         badge.classList.add("warn");
       }
+
+      const cellButtons = document.getElementById("cellButtons");
+      cellButtons.innerHTML = `<span class="tool-label">Feld:</span>` + p.cells.map(c => {
+        const active = c.ix === selectedCell.ix && c.iy === selectedCell.iy;
+        return `<button class="tool-btn ${active ? "sub-active" : ""}" onclick="selectCell(${c.ix}, ${c.iy})">#${c.num}</button>`;
+      }).join("");
+
+      const currentCell = p.cells.find(c => c.ix === selectedCell.ix && c.iy === selectedCell.iy) || p.cells[0];
+      if (currentCell) {
+        selectedCell = { ix: currentCell.ix, iy: currentCell.iy };
+        document.getElementById("activeCellLabel").textContent = `Aktives Feld: #${currentCell.num}`;
+        document.getElementById("subSummary").textContent = `Sub-X: ${currentCell.subX.length} · Sub-Y: ${currentCell.subY.length}`;
+      }
     }
 
     function buildOpenSCAD(p) {
       const inB = (p.breite - 2 * p.wand).toFixed(2);
       const inT = (p.tiefe - 2 * p.wand).toFixed(2);
-      const relXList = p.dividersX.map(v => v.toFixed(4)).join(", ");
-      const relYList = p.dividersY.map(v => v.toFixed(4)).join(", ");
+      const mainXStr = p.dividersX.map(v => v.toFixed(4)).join(", ");
+      const mainYStr = p.dividersY.map(v => v.toFixed(4)).join(", ");
+
+      const subWallCalls = [];
+      const tw = 1.4;
+      for (const c of p.cells) {
+        const wX = (c.x1 - c.x0).toFixed(2);
+        const wY = (c.y1 - c.y0).toFixed(2);
+        for (const sx of c.subX) {
+          const px = (c.x0 + sx * (c.x1 - c.x0) - tw / 2).toFixed(2);
+          subWallCalls.push(`    // Feld #${c.num} Sub-X\n    translate([${px}, ${(c.y0 - 0.1).toFixed(2)}, boden_dicke - 0.2]) cube([${tw}, ${(parseFloat(wY) + 0.2).toFixed(2)}, teiler_h + 0.2]);`);
+        }
+        for (const sy of c.subY) {
+          const py = (c.y0 + sy * (c.y1 - c.y0) - tw / 2).toFixed(2);
+          subWallCalls.push(`    // Feld #${c.num} Sub-Y\n    translate([${(c.x0 - 0.1).toFixed(2)}, ${py}, boden_dicke - 0.2]) cube([${(parseFloat(wX) + 0.2).toFixed(2)}, ${tw}, teiler_h + 0.2]);`);
+        }
+      }
 
       return `// ==========================================
 // PARAMETRISCHE WABEN-KISTE (WASSERDICHT)
-// Generiert mit Waben-Kisten Studio
+// Mit Haupt- & Unter-Unterteilungen
 // ==========================================
 
-/* [Abmessungen in mm] */
 breite = ${p.breite};
 tiefe = ${p.tiefe};
 hoehe = ${p.hoehe};
@@ -472,29 +604,19 @@ wandstaerke = ${p.wand.toFixed(1)};
 boden_dicke = ${p.boden.toFixed(1)};
 eckradius = 3.5;
 
-/* [Waben-Muster] */
 waben_durchmesser = ${p.wabeD};
 waben_steg = ${p.steg.toFixed(1)};
 rand_unten = ${p.randUnten.toFixed(1)};
 rand_oben = ${p.randOben.toFixed(1)};
 
-/* [Freie Trennwände (relativ 0..1 im Innenraum)] */
-trenner_x_rel = [${relXList}];
-trenner_y_rel = [${relYList}];
+haupt_x_rel = [${mainXStr}];
+haupt_y_rel = [${mainYStr}];
 trennwand_dicke = 1.6;
-
-/* [Ansicht & Export] */
-teil_auswahl = 1; // [1:Komplette Kiste, 2:Boden, 3:Rahmen]
+sub_wand_dicke = 1.4;
 
 $fn = 32;
 
-if (teil_auswahl == 1) {
-    komplette_kiste();
-} else if (teil_auswahl == 2) {
-    bodenplatte();
-} else if (teil_auswahl == 3) {
-    waende_mit_waben();
-}
+komplette_kiste();
 
 module komplette_kiste() {
     union() {
@@ -532,17 +654,19 @@ module innen_teiler() {
     innen_t = ${inT};
     teiler_h = hoehe - boden_dicke;
 
-    for (rx = trenner_x_rel) {
+    for (rx = haupt_x_rel) {
         pos_x = wandstaerke + rx * innen_b - trennwand_dicke / 2;
         translate([pos_x, wandstaerke - 0.2, boden_dicke - 0.2])
             cube([trennwand_dicke, innen_t + 0.4, teiler_h + 0.2]);
     }
 
-    for (ry = trenner_y_rel) {
+    for (ry = haupt_y_rel) {
         pos_y = wandstaerke + ry * innen_t - trennwand_dicke / 2;
         translate([wandstaerke - 0.2, pos_y, boden_dicke - 0.2])
             cube([innen_b + 0.4, trennwand_dicke, teiler_h + 0.2]);
     }
+
+${subWallCalls.length > 0 ? subWallCalls.join("\n") : "    // Keine Unter-Unterteilungen aktiv"}
 }
 
 module waben_ausschnitte() {
@@ -642,11 +766,10 @@ module abgerundetes_rechteck(x, y, r) {
       buildWallLatticeY(p, cornerW, T - cornerW, zWabeStart, zWabeEnd, 0, W, addBox);
       buildWallLatticeY(p, cornerW, T - cornerW, zWabeStart, zWabeEnd, B - W, B, addBox);
 
-      // Freie Trennwände (X und Y)
+      // Haupt-Trennwände
       const tw = 1.6;
       const inB = B - 2 * W;
       const inT = T - 2 * W;
-
       for (const rx of p.dividersX) {
         const cx = W + rx * inB;
         addBox(cx - tw / 2, W - 0.05, zBase, cx + tw / 2, T - W + 0.05, H);
@@ -654,6 +777,19 @@ module abgerundetes_rechteck(x, y, r) {
       for (const ry of p.dividersY) {
         const cy = W + ry * inT;
         addBox(W - 0.05, cy - tw / 2, zBase, B - W + 0.05, cy + tw / 2, H);
+      }
+
+      // Individuelle Unter-Unterteilungen pro Hauptfach
+      const sw = 1.4;
+      for (const c of p.cells) {
+        for (const sx of c.subX) {
+          const px = c.x0 + sx * (c.x1 - c.x0);
+          addBox(px - sw / 2, c.y0 - 0.05, zBase, px + sw / 2, c.y1 + 0.05, H);
+        }
+        for (const sy of c.subY) {
+          const py = c.y0 + sy * (c.y1 - c.y0);
+          addBox(c.x0 - 0.05, py - sw / 2, zBase, c.x1 + 0.05, py + sw / 2, H);
+        }
       }
 
       return tris;
@@ -760,9 +896,6 @@ module abgerundetes_rechteck(x, y, r) {
       URL.revokeObjectURL(url);
     }
 
-    // --- 3D-CANVAS-VORSCHAU MIT DIREKTEN TRENNWAND-GRIFFEN ---
-    let currentProjectFn = null;
-
     function drawPreview() {
       const canvas = document.getElementById("previewCanvas");
       const rect = canvas.getBoundingClientRect();
@@ -776,6 +909,7 @@ module abgerundetes_rechteck(x, y, r) {
       const h = rect.height;
       ctx.clearRect(0, 0, w, h);
       projectedHandles = [];
+      projectedCells = [];
 
       const p = getParams();
       const maxDim = Math.max(p.breite, p.tiefe, p.hoehe);
@@ -796,7 +930,6 @@ module abgerundetes_rechteck(x, y, r) {
 
         return [w / 2 + rx * scale, h / 2 - rz2 * scale, ry2];
       }
-      currentProjectFn = project;
 
       function drawLine3D(a, b, color, width = 1) {
         const pa = project(a[0], a[1], a[2]);
@@ -819,6 +952,18 @@ module abgerundetes_rechteck(x, y, r) {
         for (let i = 1; i < proj.length; i++) ctx.lineTo(proj[i][0], proj[i][1]);
         ctx.closePath();
         ctx.fill();
+        ctx.stroke();
+      }
+
+      function drawHandle(pt, color, meta) {
+        const hp = project(pt[0], pt[1], pt[2]);
+        projectedHandles.push({ ...meta, sx: hp[0], sy: hp[1] });
+        ctx.beginPath();
+        ctx.arc(hp[0], hp[1], 6.5, 0, Math.PI * 2);
+        ctx.fillStyle = color;
+        ctx.fill();
+        ctx.strokeStyle = "#0b1120";
+        ctx.lineWidth = 2;
         ctx.stroke();
       }
 
@@ -871,37 +1016,49 @@ module abgerundetes_rechteck(x, y, r) {
         }
       }
 
-      // Trennwände X (vertikale Wände entlang Y) & Griffe oben
+      // Hauptfelder markieren & Sub-Unterteilungen zeichnen
+      for (const c of p.cells) {
+        const isSel = c.ix === selectedCell.ix && c.iy === selectedCell.iy;
+        const center2D = project((c.x0 + c.x1) / 2, (c.y0 + c.y1) / 2, F);
+        projectedCells.push({ ix: c.ix, iy: c.iy, sx: center2D[0], sy: center2D[1] });
+
+        if (isSel) {
+          drawQuad3D(
+            [[c.x0, c.y0, F + 0.2], [c.x1, c.y0, F + 0.2], [c.x1, c.y1, F + 0.2], [c.x0, c.y1, F + 0.2]],
+            "rgba(167, 139, 250, 0.16)",
+            "#a78bfa"
+          );
+        }
+
+        // Sub-X innerhalb des Felds
+        c.subX.forEach((sx, sIdx) => {
+          const px = c.x0 + sx * (c.x1 - c.x0);
+          drawQuad3D([[px, c.y0, F], [px, c.y1, F], [px, c.y1, H], [px, c.y0, H]], "rgba(167, 139, 250, 0.14)", "#a78bfa");
+          drawHandle([px, c.y1, H], "#a78bfa", { kind: "sub", axis: "x", index: sIdx, cellKey: c.key, span: c.x1 - c.x0 });
+        });
+
+        // Sub-Y innerhalb des Felds
+        c.subY.forEach((sy, sIdx) => {
+          const py = c.y0 + sy * (c.y1 - c.y0);
+          drawQuad3D([[c.x0, py, F], [c.x1, py, F], [c.x1, py, H], [c.x0, py, H]], "rgba(192, 132, 252, 0.14)", "#c084fc");
+          drawHandle([c.x1, py, H], "#c084fc", { kind: "sub", axis: "y", index: sIdx, cellKey: c.key, span: c.y1 - c.y0 });
+        });
+      }
+
+      // Haupt-Trennwände X & Y + Griffe
       const inB = B - 2 * W;
       const inT = T - 2 * W;
 
       p.dividersX.forEach((rx, idx) => {
         const px = W + rx * inB;
-        drawQuad3D([[px, W, F], [px, T - W, F], [px, T - W, H], [px, W, H]], "rgba(251, 191, 36, 0.14)", "#fbbf24");
-        const hp = project(px, T - W, H);
-        projectedHandles.push({ axis: "x", index: idx, sx: hp[0], sy: hp[1] });
-        ctx.beginPath();
-        ctx.arc(hp[0], hp[1], 7, 0, Math.PI * 2);
-        ctx.fillStyle = "#fbbf24";
-        ctx.fill();
-        ctx.strokeStyle = "#0b1120";
-        ctx.lineWidth = 2;
-        ctx.stroke();
+        drawQuad3D([[px, W, F], [px, T - W, F], [px, T - W, H], [px, W, H]], "rgba(251, 191, 36, 0.13)", "#fbbf24");
+        drawHandle([px, T - W, H], "#fbbf24", { kind: "main", axis: "x", index: idx, span: inB });
       });
 
-      // Trennwände Y (horizontale Wände entlang X) & Griffe rechts
       p.dividersY.forEach((ry, idx) => {
         const py = W + ry * inT;
-        drawQuad3D([[W, py, F], [B - W, py, F], [B - W, py, H], [W, py, H]], "rgba(56, 189, 248, 0.16)", "#38bdf8");
-        const hp = project(B - W, py, H);
-        projectedHandles.push({ axis: "y", index: idx, sx: hp[0], sy: hp[1] });
-        ctx.beginPath();
-        ctx.arc(hp[0], hp[1], 7, 0, Math.PI * 2);
-        ctx.fillStyle = "#38bdf8";
-        ctx.fill();
-        ctx.strokeStyle = "#0b1120";
-        ctx.lineWidth = 2;
-        ctx.stroke();
+        drawQuad3D([[W, py, F], [B - W, py, F], [B - W, py, H], [W, py, H]], "rgba(56, 189, 248, 0.14)", "#38bdf8");
+        drawHandle([B - W, py, H], "#38bdf8", { kind: "main", axis: "y", index: idx, span: inT });
       });
     }
 
@@ -928,25 +1085,48 @@ module abgerundetes_rechteck(x, y, r) {
       return null;
     }
 
+    function findNearestCell(clientX, clientY) {
+      const rect = canvas.getBoundingClientRect();
+      const x = clientX - rect.left;
+      const y = clientY - rect.top;
+      let best = null;
+      let bestDist = Infinity;
+      for (const c of projectedCells) {
+        const d = Math.hypot(c.sx - x, c.sy - y);
+        if (d < bestDist) {
+          bestDist = d;
+          best = c;
+        }
+      }
+      return best;
+    }
+
     canvas.addEventListener("mousedown", e => {
       const hit = findHandleAt(e.clientX, e.clientY);
       if (hit) {
-        draggedDivider = { axis: hit.axis, index: hit.index };
+        draggedHandle = hit;
         canvas.classList.add("dragging-wall");
         return;
       }
-      isDragging = true;
+
+      const cellHit = findNearestCell(e.clientX, e.clientY);
+      if (cellHit) {
+        selectedCell = { ix: cellHit.ix, iy: cellHit.iy };
+        updateAll();
+      }
+
+      isOrbiting = true;
       lastMouse = { x: e.clientX, y: e.clientY };
     });
 
     window.addEventListener("mouseup", () => {
-      isDragging = false;
-      draggedDivider = null;
+      isOrbiting = false;
+      draggedHandle = null;
       canvas.classList.remove("dragging-wall");
     });
 
     window.addEventListener("mousemove", e => {
-      if (draggedDivider) {
+      if (draggedHandle) {
         const p = getParams();
         const maxDim = Math.max(p.breite, p.tiefe, p.hoehe);
         const rect = canvas.getBoundingClientRect();
@@ -957,24 +1137,35 @@ module abgerundetes_rechteck(x, y, r) {
         const cosZ = Math.cos(rotZ), sinZ = Math.sin(rotZ);
         const cosX = Math.cos(rotX), sinX = Math.sin(rotX);
 
-        // Grobe Rückprojektion der Bildschirmbewegung in X/Y-Kistenkoordinaten
         const worldDx = (dxScreen * cosZ + dyScreen * sinZ / Math.max(0.25, cosX));
         const worldDy = (-dxScreen * sinZ + dyScreen * cosZ / Math.max(0.25, cosX));
+        const span = Math.max(10, draggedHandle.span);
 
-        if (draggedDivider.axis === "x") {
-          const inB = Math.max(10, p.breite - 2 * p.wand);
-          const nextVal = dividersX[draggedDivider.index] + worldDx / inB;
-          dividersX[draggedDivider.index] = Math.max(0.08, Math.min(0.92, nextVal));
-        } else {
-          const inT = Math.max(10, p.tiefe - 2 * p.wand);
-          const nextVal = dividersY[draggedDivider.index] + worldDy / inT;
-          dividersY[draggedDivider.index] = Math.max(0.08, Math.min(0.92, nextVal));
+        if (draggedHandle.kind === "main") {
+          if (draggedHandle.axis === "x") {
+            const nextVal = dividersX[draggedHandle.index] + worldDx / span;
+            dividersX[draggedHandle.index] = Math.max(0.1, Math.min(0.9, nextVal));
+          } else {
+            const nextVal = dividersY[draggedHandle.index] + worldDy / span;
+            dividersY[draggedHandle.index] = Math.max(0.1, Math.min(0.9, nextVal));
+          }
+        } else if (draggedHandle.kind === "sub" && draggedHandle.cellKey) {
+          const entry = subDividers[draggedHandle.cellKey];
+          if (entry) {
+            if (draggedHandle.axis === "x") {
+              const nextVal = entry.subX[draggedHandle.index] + worldDx / span;
+              entry.subX[draggedHandle.index] = Math.max(0.1, Math.min(0.9, nextVal));
+            } else {
+              const nextVal = entry.subY[draggedHandle.index] + worldDy / span;
+              entry.subY[draggedHandle.index] = Math.max(0.1, Math.min(0.9, nextVal));
+            }
+          }
         }
         updateAll();
         return;
       }
 
-      if (!isDragging) return;
+      if (!isOrbiting) return;
       rotZ += (e.clientX - lastMouse.x) * 0.01;
       rotX = Math.max(0.1, Math.min(1.45, rotX + (e.clientY - lastMouse.y) * 0.01));
       lastMouse = { x: e.clientX, y: e.clientY };
