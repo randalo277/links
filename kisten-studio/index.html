@@ -1,30 +1,395 @@
-// ==========================================
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Waben-Kisten Studio – randalo277</title>
+  <style>
+    :root {
+      --bg: #0b1120;
+      --panel: #151e32;
+      --panel-hover: #1c2740;
+      --border: #2c3b59;
+      --text: #f1f5f9;
+      --muted: #94a3b8;
+      --accent: #38bdf8;
+      --ok: #22c55e;
+      --warn: #f59e0b;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      display: flex;
+      flex-direction: column;
+      min-height: 100vh;
+    }
+    header {
+      background: rgba(21, 30, 50, 0.95);
+      border-bottom: 1px solid var(--border);
+      padding: 12px 18px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+    .title-group {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+    .back-link {
+      color: var(--muted);
+      text-decoration: none;
+      font-size: 0.82rem;
+      padding: 4px 8px;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+    }
+    .back-link:hover {
+      color: var(--accent);
+      border-color: var(--accent);
+    }
+    header h1 {
+      margin: 0;
+      font-size: 1.1rem;
+      color: var(--accent);
+    }
+    .badge {
+      font-size: 0.78rem;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: rgba(34, 197, 94, 0.15);
+      color: var(--ok);
+      border: 1px solid rgba(34, 197, 94, 0.35);
+    }
+    .badge.warn {
+      background: rgba(245, 158, 11, 0.15);
+      color: var(--warn);
+      border-color: rgba(245, 158, 11, 0.35);
+    }
+    .layout {
+      display: grid;
+      grid-template-columns: 360px 1fr;
+      gap: 16px;
+      padding: 16px;
+      flex: 1;
+    }
+    @media (max-width: 960px) {
+      .layout { grid-template-columns: 1fr; }
+    }
+    .controls {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      height: fit-content;
+    }
+    .section-title {
+      font-size: 0.78rem;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--accent);
+      margin: 4px 0 2px;
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 4px;
+    }
+    .field {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+    .field-row {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.84rem;
+    }
+    .field-row span.val {
+      color: var(--accent);
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-weight: 600;
+    }
+    input[type="range"] {
+      width: 100%;
+      accent-color: var(--accent);
+      cursor: pointer;
+    }
+    .grid-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+    .actions {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      margin-top: 6px;
+    }
+    button {
+      background: var(--panel-hover);
+      color: var(--text);
+      border: 1px solid var(--border);
+      padding: 10px 12px;
+      border-radius: 8px;
+      font-size: 0.88rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: border-color 0.15s, background 0.15s;
+    }
+    button:hover { border-color: var(--accent); }
+    button.primary {
+      background: var(--accent);
+      color: #0b1120;
+      border-color: var(--accent);
+    }
+    button.primary:hover { background: #7dd3fc; }
+
+    .workspace {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+    .canvas-card {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      position: relative;
+      overflow: hidden;
+      min-height: 440px;
+      display: flex;
+      flex-direction: column;
+    }
+    canvas {
+      width: 100%;
+      height: 440px;
+      display: block;
+      cursor: grab;
+    }
+    canvas:active { cursor: grabbing; }
+    .canvas-hint {
+      position: absolute;
+      bottom: 10px;
+      left: 12px;
+      font-size: 0.76rem;
+      color: var(--muted);
+      background: rgba(11, 17, 32, 0.75);
+      padding: 4px 8px;
+      border-radius: 6px;
+      pointer-events: none;
+    }
+    .code-card {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 14px;
+    }
+    .code-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 8px;
+    }
+    .code-head h2 {
+      margin: 0;
+      font-size: 0.92rem;
+      color: #f8fafc;
+    }
+    pre {
+      margin: 0;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 12px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 0.78rem;
+      color: #cbd5e1;
+      max-height: 250px;
+      overflow: auto;
+      line-height: 1.4;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="title-group">
+      <a class="back-link" href="../">← Übersicht</a>
+      <h1>📦 Waben-Kisten Studio</h1>
+    </div>
+    <span class="badge" id="plateBadge">Druckplatte (256 × 256 mm): OK</span>
+  </header>
+
+  <main class="layout">
+    <aside class="controls">
+      <div class="section-title">Außenmaße &amp; Wandstärke</div>
+
+      <div class="field">
+        <div class="field-row"><span>Breite (X)</span><span class="val" id="val_breite">150 mm</span></div>
+        <input type="range" id="breite" min="50" max="250" step="1" value="150">
+      </div>
+
+      <div class="field">
+        <div class="field-row"><span>Tiefe (Y)</span><span class="val" id="val_tiefe">100 mm</span></div>
+        <input type="range" id="tiefe" min="50" max="250" step="1" value="100">
+      </div>
+
+      <div class="field">
+        <div class="field-row"><span>Höhe (Z)</span><span class="val" id="val_hoehe">80 mm</span></div>
+        <input type="range" id="hoehe" min="30" max="240" step="1" value="80">
+      </div>
+
+      <div class="grid-2">
+        <div class="field">
+          <div class="field-row"><span>Wand</span><span class="val" id="val_wand">2.4 mm</span></div>
+          <input type="range" id="wand" min="1.2" max="4.8" step="0.4" value="2.4">
+        </div>
+        <div class="field">
+          <div class="field-row"><span>Boden</span><span class="val" id="val_boden">2.0 mm</span></div>
+          <input type="range" id="boden" min="1.2" max="5.0" step="0.2" value="2.0">
+        </div>
+      </div>
+
+      <div class="section-title">Wabenmuster &amp; Rand</div>
+
+      <div class="grid-2">
+        <div class="field">
+          <div class="field-row"><span>Wabe Ø</span><span class="val" id="val_wabeD">14 mm</span></div>
+          <input type="range" id="wabeD" min="8" max="28" step="1" value="14">
+        </div>
+        <div class="field">
+          <div class="field-row"><span>Steg</span><span class="val" id="val_steg">2.4 mm</span></div>
+          <input type="range" id="steg" min="1.2" max="5.0" step="0.2" value="2.4">
+        </div>
+      </div>
+
+      <div class="grid-2">
+        <div class="field">
+          <div class="field-row"><span>Rand unten</span><span class="val" id="val_randUnten">4.0 mm</span></div>
+          <input type="range" id="randUnten" min="2.0" max="15.0" step="0.5" value="4.0">
+        </div>
+        <div class="field">
+          <div class="field-row"><span>Rand oben</span><span class="val" id="val_randOben">6.0 mm</span></div>
+          <input type="range" id="randOben" min="2.0" max="15.0" step="0.5" value="6.0">
+        </div>
+      </div>
+
+      <div class="section-title">Innenfächer (Optional)</div>
+
+      <div class="grid-2">
+        <div class="field">
+          <div class="field-row"><span>Fächer X</span><span class="val" id="val_faecherX">1</span></div>
+          <input type="range" id="faecherX" min="1" max="5" step="1" value="1">
+        </div>
+        <div class="field">
+          <div class="field-row"><span>Fächer Y</span><span class="val" id="val_faecherY">1</span></div>
+          <input type="range" id="faecherY" min="1" max="5" step="1" value="1">
+        </div>
+      </div>
+
+      <div class="actions">
+        <button class="primary" onclick="downloadSTL()">⬇ STL direkt herunterladen (Wasserdicht)</button>
+        <button onclick="downloadSCAD()">⬇ OpenSCAD-Datei (.scad) speichern</button>
+      </div>
+    </aside>
+
+    <section class="workspace">
+      <div class="canvas-card">
+        <canvas id="previewCanvas"></canvas>
+        <div class="canvas-hint">Maus ziehen: Drehen · Mausrad: Zoom · Boden &amp; Wände verzahnt</div>
+      </div>
+
+      <div class="code-card">
+        <div class="code-head">
+          <h2>Generierter OpenSCAD-Code (Manifold / Boden verschmolzen)</h2>
+          <button onclick="copySCAD()" style="padding:5px 10px;font-size:0.78rem;">Code kopieren</button>
+        </div>
+        <pre id="scadOutput"></pre>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    const IDS = ["breite", "tiefe", "hoehe", "wand", "boden", "wabeD", "steg", "randUnten", "randOben", "faecherX", "faecherY"];
+    let rotX = 0.62;
+    let rotZ = -0.65;
+    let zoom = 1.0;
+    let dragging = false;
+    let lastMouse = { x: 0, y: 0 };
+
+    function getParams() {
+      return {
+        breite: parseFloat(document.getElementById("breite").value),
+        tiefe: parseFloat(document.getElementById("tiefe").value),
+        hoehe: parseFloat(document.getElementById("hoehe").value),
+        wand: parseFloat(document.getElementById("wand").value),
+        boden: parseFloat(document.getElementById("boden").value),
+        wabeD: parseFloat(document.getElementById("wabeD").value),
+        steg: parseFloat(document.getElementById("steg").value),
+        randUnten: parseFloat(document.getElementById("randUnten").value),
+        randOben: parseFloat(document.getElementById("randOben").value),
+        faecherX: parseInt(document.getElementById("faecherX").value, 10),
+        faecherY: parseInt(document.getElementById("faecherY").value, 10)
+      };
+    }
+
+    function updateLabels(p) {
+      document.getElementById("val_breite").textContent = `${p.breite} mm`;
+      document.getElementById("val_tiefe").textContent = `${p.tiefe} mm`;
+      document.getElementById("val_hoehe").textContent = `${p.hoehe} mm`;
+      document.getElementById("val_wand").textContent = `${p.wand.toFixed(1)} mm`;
+      document.getElementById("val_boden").textContent = `${p.boden.toFixed(1)} mm`;
+      document.getElementById("val_wabeD").textContent = `${p.wabeD} mm`;
+      document.getElementById("val_steg").textContent = `${p.steg.toFixed(1)} mm`;
+      document.getElementById("val_randUnten").textContent = `${p.randUnten.toFixed(1)} mm`;
+      document.getElementById("val_randOben").textContent = `${p.randOben.toFixed(1)} mm`;
+      document.getElementById("val_faecherX").textContent = p.faecherX;
+      document.getElementById("val_faecherY").textContent = p.faecherY;
+
+      const badge = document.getElementById("plateBadge");
+      if (p.breite <= 250 && p.tiefe <= 250 && p.hoehe <= 250) {
+        badge.textContent = `Druckplatte (256 × 256 mm): Passt (${p.breite} × ${p.tiefe} mm)`;
+        badge.classList.remove("warn");
+      } else {
+        badge.textContent = `Achtung: Maß nahe Limit (${p.breite} × ${p.tiefe} mm)`;
+        badge.classList.add("warn");
+      }
+    }
+
+    function buildOpenSCAD(p) {
+      return `// ==========================================
 // PARAMETRISCHE WABEN-KISTE (WASSERDICHT)
+// Generiert mit Waben-Kisten Studio
 // ==========================================
 
 /* [Abmessungen in mm] */
-breite = 150;       // Außenmaß X
-tiefe = 100;        // Außenmaß Y
-hoehe = 80;         // Außenmaß Z
-wandstaerke = 2.4;  // Dicke der Außenwände (Vielfaches der Düsenbreite, z.B. 6 * 0.4mm)
-boden_dicke = 2.0;  // Dicke des Bodens
-eckradius = 4.0;    // Abrundung der vertikalen Ecken
+breite = ${p.breite};
+tiefe = ${p.tiefe};
+hoehe = ${p.hoehe};
+wandstaerke = ${p.wand.toFixed(1)};
+boden_dicke = ${p.boden.toFixed(1)};
+eckradius = 3.5;
 
 /* [Waben-Muster] */
-waben_durchmesser = 14; // Durchmesser einer Wabe (Ecke zu Ecke)
-waben_steg = 2.4;       // Stegbreite zwischen den Waben
-rand_oben = 6.0;        // Massiver Rand oben für Stabilität
-rand_unten = 4.0;       // Massiver Rand über dem Boden
+waben_durchmesser = ${p.wabeD};
+waben_steg = ${p.steg.toFixed(1)};
+rand_unten = ${p.randUnten.toFixed(1)};
+rand_oben = ${p.randOben.toFixed(1)};
+
+/* [Innenfächer] */
+faecher_x = ${p.faecherX};
+faecher_y = ${p.faecherY};
+trennwand_dicke = 1.6;
 
 /* [Ansicht & Export] */
-// 1 = Komplette Kiste, 2 = Nur Boden (Test), 3 = Nur Rahmen (Test)
-teil_auswahl = 1; // [1:Komplette Kiste, 2:Boden-Check, 3:Wand-Check]
+// 1 = Komplette Kiste, 2 = Nur Boden, 3 = Nur Rahmen
+teil_auswahl = 1; // [1:Komplette Kiste, 2:Boden, 3:Rahmen]
 
-$fn = 32; // Auflösung für Rundungen
-
-// ==========================================
-// HAUPTMODUL
-// ==========================================
+$fn = 32;
 
 if (teil_auswahl == 1) {
     komplette_kiste();
@@ -37,57 +402,68 @@ if (teil_auswahl == 1) {
 module komplette_kiste() {
     union() {
         bodenplatte();
-        // Wände starten bewusst bei z = 0, damit sie sich komplett 
-        // mit dem Boden verzahnen (kein koplanares Problem!)
         waende_mit_waben();
+        innen_teiler();
     }
 }
 
-// --- 1. MASSIVER BODEN ---
 module bodenplatte() {
     linear_extrude(height = boden_dicke) {
         abgerundetes_rechteck(breite, tiefe, eckradius);
     }
 }
 
-// --- 2. WÄNDE MIT BÜNDIGEN ECKEN & WABEN ---
 module waende_mit_waben() {
     difference() {
-        // Äußerer Grundkörper (von z=0 bis zur vollen Höhe)
+        // Durchgehender Grundkörper ab z=0 (verhindert Spalt zwischen Boden & Wand)
         linear_extrude(height = hoehe) {
             abgerundetes_rechteck(breite, tiefe, eckradius);
         }
 
-        // Innenraum aushöhlen (startet exakt auf boden_dicke!)
+        // Innenraum startet exakt auf boden_dicke
         translate([wandstaerke, wandstaerke, boden_dicke]) {
-            linear_extrude(height = hoehe) { // ragt oben raus für sauberen Schnitt
-                innen_radius = max(0.5, eckradius - wandstaerke);
-                abgerundetes_rechteck(
-                    breite - 2 * wandstaerke, 
-                    tiefe - 2 * wandstaerke, 
-                    innen_radius
-                );
+            linear_extrude(height = hoehe) {
+                innen_r = max(0.5, eckradius - wandstaerke);
+                abgerundetes_rechteck(breite - 2 * wandstaerke, tiefe - 2 * wandstaerke, innen_r);
             }
         }
 
-        // Wabenmuster aus den Wänden stanzen
-        // Startet erst ab (boden_dicke + rand_unten), damit der Boden unberührt bleibt!
+        // Waben-Löcher bleiben oberhalb von (boden_dicke + rand_unten)
         waben_ausschnitte();
     }
 }
 
-// --- 3. WABEN-STANZWERKZEUG ---
+module innen_teiler() {
+    innen_b = breite - 2 * wandstaerke;
+    innen_t = tiefe - 2 * wandstaerke;
+    teiler_h = hoehe - boden_dicke;
+
+    // Trennwände tauchen 0.2 mm in den Boden ein für maximale Haftung
+    if (faecher_x > 1) {
+        for (i = [1 : faecher_x - 1]) {
+            pos_x = wandstaerke + (innen_b / faecher_x) * i - trennwand_dicke / 2;
+            translate([pos_x, wandstaerke - 0.2, boden_dicke - 0.2])
+                cube([trennwand_dicke, innen_t + 0.4, teiler_h + 0.2]);
+        }
+    }
+    if (faecher_y > 1) {
+        for (j = [1 : faecher_y - 1]) {
+            pos_y = wandstaerke + (innen_t / faecher_y) * j - trennwand_dicke / 2;
+            translate([wandstaerke - 0.2, pos_y, boden_dicke - 0.2])
+                cube([innen_b + 0.4, trennwand_dicke, teiler_h + 0.2]);
+        }
+    }
+}
+
 module waben_ausschnitte() {
     z_start = boden_dicke + rand_unten;
     z_ende = hoehe - rand_oben;
     nutz_hoehe = z_ende - z_start;
 
     if (nutz_hoehe > waben_durchmesser) {
-        // Waben für Vorder- und Rückwand (X-Achse)
         translate([eckradius + waben_steg, -1, z_start])
             waben_gitter(breite - 2 * (eckradius + waben_steg), nutz_hoehe, tiefe + 2);
 
-        // Waben für linke und rechte Wand (Y-Achse)
         translate([-1, eckradius + waben_steg, z_start])
             rotate([0, 0, 90])
             translate([0, -(breite + 2), 0])
@@ -103,26 +479,21 @@ module waben_gitter(laenge_x, hoehe_z, schnitt_tiefe) {
     cols = floor((laenge_x - waben_durchmesser) / dx) + 1;
     rows = floor((hoehe_z - waben_durchmesser) / dz) + 1;
 
-    // Zentrierung des Gitters auf der Wandfläche
     offset_x = (laenge_x - ((cols - 1) * dx + waben_durchmesser)) / 2 + r;
     offset_z = (hoehe_z - ((rows - 1) * dz + waben_durchmesser)) / 2 + r;
 
     for (row = [0 : rows - 1]) {
         for (col = [0 : cols - 1]) {
-            // Jede zweite Reihe versetzen
             shift_x = (row % 2 == 1) ? dx / 2 : 0;
-            
-            // Prüfen, ob die versetzte Wabe noch sauber im Rahmen liegt
             if (offset_x + col * dx + shift_x + r <= laenge_x) {
                 translate([offset_x + col * dx + shift_x, schnitt_tiefe / 2, offset_z + row * dz])
-                    rotate([90, 30, 0]) // 30 Grad Drehung stellt die Wabe auf die Spitze
+                    rotate([90, 30, 0])
                     cylinder(h = schnitt_tiefe, r = r, center = true, $fn = 6);
             }
         }
     }
 }
 
-// --- HILFSMODUL FÜR SAUBERE ECKEN ---
 module abgerundetes_rechteck(x, y, r) {
     hull() {
         translate([r, r]) circle(r = r);
@@ -130,4 +501,339 @@ module abgerundetes_rechteck(x, y, r) {
         translate([r, y - r]) circle(r = r);
         translate([x - r, y - r]) circle(r = r);
     }
-}
+}`;
+    }
+
+    // --- WASSERDICHTER STL-GENERATOR (BOX-GEOMETRIE + WABEN-RAHMEN + FÄCHER) ---
+    function generateWatertightTriangles(p) {
+      const tris = [];
+      const B = p.breite, T = p.tiefe, H = p.hoehe;
+      const W = p.wand, F = p.boden;
+
+      function addBox(x0, y0, z0, x1, y1, z1) {
+        if (x1 <= x0 || y1 <= y0 || z1 <= z0) return;
+        const p000 = [x0, y0, z0], p100 = [x1, y0, z0], p110 = [x1, y1, z0], p010 = [x0, y1, z0];
+        const p001 = [x0, y0, z1], p101 = [x1, y0, z1], p111 = [x1, y1, z1], p011 = [x0, y1, z1];
+        // Unten & Oben
+        tris.push([p000, p010, p110], [p000, p110, p100]);
+        tris.push([p001, p101, p111], [p001, p111, p011]);
+        // Vorne & Hinten
+        tris.push([p000, p100, p101], [p000, p101, p001]);
+        tris.push([p010, p011, p111], [p010, p111, p110]);
+        // Links & Rechts
+        tris.push([p000, p001, p011], [p000, p011, p010]);
+        tris.push([p100, p110, p111], [p100, p111, p101]);
+      }
+
+      // 1. Massiver Boden (z = 0 bis F)
+      addBox(0, 0, 0, B, T, F);
+
+      // 2. Vier massive Eckpfosten + unterer & oberer Rahmen (überlappen 0.05 mm in den Boden)
+      const zBase = F - 0.05;
+      const zWabeStart = F + p.randUnten;
+      const zWabeEnd = Math.max(zWabeStart, H - p.randOben);
+
+      // Unterer Wandring (vollständig geschlossen rundum)
+      addBox(0, 0, zBase, B, W, zWabeStart);
+      addBox(0, T - W, zBase, B, T, zWabeStart);
+      addBox(0, W, zBase, W, T - W, zWabeStart);
+      addBox(B - W, W, zBase, B, T - W, zWabeStart);
+
+      // Oberer Wandring (vollständig geschlossen rundum)
+      addBox(0, 0, zWabeEnd, B, W, H);
+      addBox(0, T - W, zWabeEnd, B, T, H);
+      addBox(0, W, zWabeEnd, W, T - W, H);
+      addBox(B - W, W, zWabeEnd, B, T - W, H);
+
+      // Vier Eckpfeiler zwischen unterem & oberem Ring
+      const cornerW = Math.max(W + 2, p.steg + 2);
+      addBox(0, 0, zWabeStart, cornerW, cornerW, zWabeEnd);
+      addBox(B - cornerW, 0, zWabeStart, B, cornerW, zWabeEnd);
+      addBox(0, T - cornerW, zWabeStart, cornerW, T, zWabeEnd);
+      addBox(B - cornerW, T - cornerW, zWabeStart, B, T, zWabeEnd);
+
+      // Waben-Gitter-Stege in X-Wänden (Vorder- und Rückwand)
+      buildWallLatticeX(p, cornerW, B - cornerW, zWabeStart, zWabeEnd, 0, W, addBox);
+      buildWallLatticeX(p, cornerW, B - cornerW, zWabeStart, zWabeEnd, T - W, T, addBox);
+
+      // Waben-Gitter-Stege in Y-Wänden (Links und Rechts)
+      buildWallLatticeY(p, cornerW, T - cornerW, zWabeStart, zWabeEnd, 0, W, addBox);
+      buildWallLatticeY(p, cornerW, T - cornerW, zWabeStart, zWabeEnd, B - W, B, addBox);
+
+      // 3. Innenfächer (greifen 0.05 mm in den Boden und in die Wände ein)
+      const tw = 1.6;
+      const inB = B - 2 * W;
+      const inT = T - 2 * W;
+      if (p.faecherX > 1) {
+        for (let i = 1; i < p.faecherX; i++) {
+          const px = W + (inB / p.faecherX) * i - tw / 2;
+          addBox(px, W - 0.05, zBase, px + tw, T - W + 0.05, H);
+        }
+      }
+      if (p.faecherY > 1) {
+        for (let j = 1; j < p.faecherY; j++) {
+          const py = W + (inT / p.faecherY) * j - tw / 2;
+          addBox(W - 0.05, py, zBase, B - W + 0.05, py + tw, H);
+        }
+      }
+
+      return tris;
+    }
+
+    function buildWallLatticeX(p, x0, x1, z0, z1, y0, y1, addBox) {
+      const spanX = x1 - x0;
+      const spanZ = z1 - z0;
+      if (spanX <= 0 || spanZ <= 0) return;
+
+      const step = p.wabeD + p.steg;
+      const cols = Math.max(1, Math.floor(spanX / step));
+      const rows = Math.max(1, Math.floor(spanZ / (step * 0.85)));
+      const dx = spanX / cols;
+      const dz = spanZ / rows;
+      const halfSteg = p.steg / 2;
+
+      // Horizontale Stege
+      for (let r = 1; r < rows; r++) {
+        const z = z0 + r * dz;
+        addBox(x0, y0, z - halfSteg, x1, y1, z + halfSteg);
+      }
+      // Versetzte vertikale/diagonale Wabenstege pro Reihe
+      for (let r = 0; r < rows; r++) {
+        const rz0 = z0 + r * dz;
+        const rz1 = z0 + (r + 1) * dz;
+        const shift = (r % 2 === 1) ? dx * 0.5 : 0;
+        for (let c = 0; c <= cols; c++) {
+          const x = x0 + c * dx + shift;
+          if (x - halfSteg > x0 && x + halfSteg < x1) {
+            addBox(x - halfSteg, y0, rz0, x + halfSteg, y1, rz1);
+          }
+        }
+      }
+    }
+
+    function buildWallLatticeY(p, y0, y1, z0, z1, x0, x1, addBox) {
+      const spanY = y1 - y0;
+      const spanZ = z1 - z0;
+      if (spanY <= 0 || spanZ <= 0) return;
+
+      const step = p.wabeD + p.steg;
+      const cols = Math.max(1, Math.floor(spanY / step));
+      const rows = Math.max(1, Math.floor(spanZ / (step * 0.85)));
+      const dy = spanY / cols;
+      const dz = spanZ / rows;
+      const halfSteg = p.steg / 2;
+
+      for (let r = 1; r < rows; r++) {
+        const z = z0 + r * dz;
+        addBox(x0, y0, z - halfSteg, x1, y1, z + halfSteg);
+      }
+      for (let r = 0; r < rows; r++) {
+        const rz0 = z0 + r * dz;
+        const rz1 = z0 + (r + 1) * dz;
+        const shift = (r % 2 === 1) ? dy * 0.5 : 0;
+        for (let c = 0; c <= cols; c++) {
+          const y = y0 + c * dy + shift;
+          if (y - halfSteg > y0 && y + halfSteg < y1) {
+            addBox(x0, y - halfSteg, rz0, x1, y + halfSteg, rz1);
+          }
+        }
+      }
+    }
+
+    function downloadSTL() {
+      const p = getParams();
+      const tris = generateWatertightTriangles(p);
+      let stl = "solid waben_kiste\n";
+      for (const [a, b, c] of tris) {
+        const ux = b[0] - a[0], uy = b[1] - a[1], uz = b[2] - a[2];
+        const vx = c[0] - a[0], vy = c[1] - a[1], vz = c[2] - a[2];
+        let nx = uy * vz - uz * vy;
+        let ny = uz * vx - ux * vz;
+        let nz = ux * vy - uy * vx;
+        const len = Math.hypot(nx, ny, nz) || 1;
+        nx /= len; ny /= len; nz /= len;
+        stl += `facet normal ${nx.toFixed(5)} ${ny.toFixed(5)} ${nz.toFixed(5)}\n  outer loop\n`;
+        stl += `    vertex ${a[0].toFixed(3)} ${a[1].toFixed(3)} ${a[2].toFixed(3)}\n`;
+        stl += `    vertex ${b[0].toFixed(3)} ${b[1].toFixed(3)} ${b[2].toFixed(3)}\n`;
+        stl += `    vertex ${c[0].toFixed(3)} ${c[1].toFixed(3)} ${c[2].toFixed(3)}\n`;
+        stl += `  endloop\nendfacet\n`;
+      }
+      stl += "endsolid waben_kiste\n";
+      triggerDownload(stl, `waben-kiste_${p.breite}x${p.tiefe}x${p.hoehe}.stl`, "application/sla");
+    }
+
+    function downloadSCAD() {
+      const p = getParams();
+      const code = buildOpenSCAD(p);
+      triggerDownload(code, `waben-kiste_${p.breite}x${p.tiefe}x${p.hoehe}.scad`, "text/plain");
+    }
+
+    function copySCAD() {
+      const text = document.getElementById("scadOutput").textContent;
+      navigator.clipboard.writeText(text);
+    }
+
+    function triggerDownload(content, filename, mime) {
+      const blob = new Blob([content], { type: mime });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = filename;
+      a.click();
+      URL.revokeObjectURL(url);
+    }
+
+    // --- 3D-CANVAS-VORSCHAU ---
+    function drawPreview() {
+      const canvas = document.getElementById("previewCanvas");
+      const rect = canvas.getBoundingClientRect();
+      const dpr = window.devicePixelRatio || 1;
+      canvas.width = rect.width * dpr;
+      canvas.height = rect.height * dpr;
+      const ctx = canvas.getContext("2d");
+      ctx.scale(dpr, dpr);
+
+      const w = rect.width;
+      const h = rect.height;
+      ctx.clearRect(0, 0, w, h);
+
+      const p = getParams();
+      const maxDim = Math.max(p.breite, p.tiefe, p.hoehe);
+      const scale = (Math.min(w, h) * 0.56 / maxDim) * zoom;
+
+      function project(x, y, z) {
+        const cx = x - p.breite / 2;
+        const cy = y - p.tiefe / 2;
+        const cz = z - p.hoehe / 2;
+
+        const cosZ = Math.cos(rotZ), sinZ = Math.sin(rotZ);
+        const rx = cx * cosZ - cy * sinZ;
+        const ry = cx * sinZ + cy * cosZ;
+
+        const cosX = Math.cos(rotX), sinX = Math.sin(rotX);
+        const ry2 = ry * cosX - cz * sinX;
+        const rz2 = ry * sinX + cz * cosX;
+
+        return [w / 2 + rx * scale, h / 2 - rz2 * scale, ry2];
+      }
+
+      function drawLine3D(a, b, color, width = 1) {
+        const pa = project(a[0], a[1], a[2]);
+        const pb = project(b[0], b[1], b[2]);
+        ctx.strokeStyle = color;
+        ctx.lineWidth = width;
+        ctx.beginPath();
+        ctx.moveTo(pa[0], pa[1]);
+        ctx.lineTo(pb[0], pb[1]);
+        ctx.stroke();
+      }
+
+      function drawQuad3D(pts, fill, stroke) {
+        const proj = pts.map(pt => project(pt[0], pt[1], pt[2]));
+        ctx.fillStyle = fill;
+        ctx.strokeStyle = stroke;
+        ctx.lineWidth = 1;
+        ctx.beginPath();
+        ctx.moveTo(proj[0][0], proj[0][1]);
+        for (let i = 1; i < proj.length; i++) ctx.lineTo(proj[i][0], proj[i][1]);
+        ctx.closePath();
+        ctx.fill();
+        ctx.stroke();
+      }
+
+      const B = p.breite, T = p.tiefe, H = p.hoehe, F = p.boden, W = p.wand;
+
+      // Massiver Boden hervorgehoben (zeigt direkte Verbindung zu den Wänden)
+      drawQuad3D([[0, 0, 0], [B, 0, 0], [B, T, 0], [0, T, 0]], "rgba(56, 189, 248, 0.14)", "#38bdf8");
+      drawQuad3D([[0, 0, F], [B, 0, F], [B, T, F], [0, T, F]], "rgba(34, 197, 94, 0.18)", "#22c55e");
+
+      // Außenkanten der Wände ab z=0 bis H
+      const bottom = [[0,0,0],[B,0,0],[B,T,0],[0,T,0]];
+      const topOut = [[0,0,H],[B,0,H],[B,T,H],[0,T,H]];
+      const topIn  = [[W,W,H],[B-W,W,H],[B-W,T-W,H],[W,T-W,H]];
+
+      for (let i = 0; i < 4; i++) {
+        const next = (i + 1) % 4;
+        drawLine3D(bottom[i], topOut[i], "#38bdf8", 1.6);
+        drawLine3D(topOut[i], topOut[next], "#38bdf8", 1.8);
+        drawLine3D(topIn[i], topIn[next], "#7dd3fc", 1.1);
+        drawLine3D([topIn[i][0], topIn[i][1], F], topIn[i], "rgba(148,163,184,0.45)", 1);
+      }
+
+      // Waben-Symbolik auf Vorder- und Seitenwand
+      const z0 = F + p.randUnten;
+      const z1 = H - p.randOben;
+      if (z1 - z0 > p.wabeD) {
+        const r = p.wabeD / 2;
+        const dx = (p.wabeD + p.steg) * 0.866;
+        const dz = (p.wabeD + p.steg) * 0.75;
+        const cols = Math.floor((B - 2 * W - p.wabeD) / dx) + 1;
+        const rows = Math.floor((z1 - z0 - p.wabeD) / dz) + 1;
+
+        for (let row = 0; row < rows; row++) {
+          for (let col = 0; col < cols; col++) {
+            const shift = (row % 2 === 1) ? dx / 2 : 0;
+            const cx = W + r + p.steg + col * dx + shift;
+            const cz = z0 + r + row * dz;
+            if (cx + r <= B - W - p.steg) {
+              for (let s = 0; s < 6; s++) {
+                const a1 = (Math.PI / 3) * s + Math.PI / 6;
+                const a2 = (Math.PI / 3) * (s + 1) + Math.PI / 6;
+                drawLine3D(
+                  [cx + r * Math.cos(a1), 0, cz + r * Math.sin(a1)],
+                  [cx + r * Math.cos(a2), 0, cz + r * Math.sin(a2)],
+                  "rgba(56, 189, 248, 0.65)",
+                  1
+                );
+              }
+            }
+          }
+        }
+      }
+
+      // Innenfächer zeichnen
+      const inB = B - 2 * W;
+      const inT = T - 2 * W;
+      for (let i = 1; i < p.faecherX; i++) {
+        const px = W + (inB / p.faecherX) * i;
+        drawQuad3D([[px, W, F], [px, T - W, F], [px, T - W, H], [px, W, H]], "rgba(56,189,248,0.12)", "#38bdf8");
+      }
+      for (let j = 1; j < p.faecherY; j++) {
+        const py = W + (inT / p.faecherY) * j;
+        drawQuad3D([[W, py, F], [B - W, py, F], [B - W, py, H], [W, py, H]], "rgba(56,189,248,0.12)", "#38bdf8");
+      }
+    }
+
+    function updateAll() {
+      const p = getParams();
+      updateLabels(p);
+      document.getElementById("scadOutput").textContent = buildOpenSCAD(p);
+      drawPreview();
+    }
+
+    IDS.forEach(id => document.getElementById(id).addEventListener("input", updateAll));
+
+    const canvas = document.getElementById("previewCanvas");
+    canvas.addEventListener("mousedown", e => {
+      dragging = true;
+      lastMouse = { x: e.clientX, y: e.clientY };
+    });
+    window.addEventListener("mouseup", () => { dragging = false; });
+    window.addEventListener("mousemove", e => {
+      if (!dragging) return;
+      rotZ += (e.clientX - lastMouse.x) * 0.01;
+      rotX = Math.max(0.1, Math.min(1.45, rotX + (e.clientY - lastMouse.y) * 0.01));
+      lastMouse = { x: e.clientX, y: e.clientY };
+      drawPreview();
+    });
+    canvas.addEventListener("wheel", e => {
+      e.preventDefault();
+      zoom = Math.max(0.5, Math.min(2.2, zoom - e.deltaY * 0.001));
+      drawPreview();
+    }, { passive: false });
+
+    window.addEventListener("resize", drawPreview);
+    updateAll();
+  </script>
+</body>
+</html>
