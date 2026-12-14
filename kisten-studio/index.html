@@ -15,6 +15,7 @@
       --accent: #38bdf8;
       --ok: #22c55e;
       --warn: #f59e0b;
+      --handle: #fbbf24;
     }
     * { box-sizing: border-box; }
     body {
@@ -73,7 +74,7 @@
     }
     .layout {
       display: grid;
-      grid-template-columns: 360px 1fr;
+      grid-template-columns: 350px 1fr;
       gap: 16px;
       padding: 16px;
       flex: 1;
@@ -88,7 +89,7 @@
       padding: 16px;
       display: flex;
       flex-direction: column;
-      gap: 14px;
+      gap: 13px;
       height: fit-content;
     }
     .section-title {
@@ -135,18 +136,25 @@
       background: var(--panel-hover);
       color: var(--text);
       border: 1px solid var(--border);
-      padding: 10px 12px;
+      padding: 8px 11px;
       border-radius: 8px;
-      font-size: 0.88rem;
+      font-size: 0.84rem;
       font-weight: 600;
       cursor: pointer;
       transition: border-color 0.15s, background 0.15s;
     }
     button:hover { border-color: var(--accent); }
+    button.active {
+      background: rgba(251, 191, 36, 0.18);
+      border-color: var(--handle);
+      color: #fde68a;
+    }
     button.primary {
       background: var(--accent);
       color: #0b1120;
       border-color: var(--accent);
+      padding: 10px 12px;
+      font-size: 0.88rem;
     }
     button.primary:hover { background: #7dd3fc; }
 
@@ -161,25 +169,52 @@
       border-radius: 12px;
       position: relative;
       overflow: hidden;
-      min-height: 440px;
       display: flex;
       flex-direction: column;
     }
+    .canvas-toolbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+      padding: 10px 14px;
+      border-bottom: 1px solid var(--border);
+      background: rgba(11, 17, 32, 0.45);
+    }
+    .tool-group {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+      font-size: 0.8rem;
+    }
+    .tool-label {
+      color: var(--muted);
+      font-size: 0.78rem;
+      margin-right: 2px;
+    }
+    .tool-btn {
+      padding: 5px 9px;
+      font-size: 0.78rem;
+      border-radius: 6px;
+    }
     canvas {
       width: 100%;
-      height: 440px;
+      height: 450px;
       display: block;
       cursor: grab;
     }
-    canvas:active { cursor: grabbing; }
+    canvas.mode-dividers { cursor: crosshair; }
+    canvas.dragging-wall { cursor: ew-resize; }
     .canvas-hint {
       position: absolute;
       bottom: 10px;
       left: 12px;
-      font-size: 0.76rem;
+      font-size: 0.75rem;
       color: var(--muted);
-      background: rgba(11, 17, 32, 0.75);
-      padding: 4px 8px;
+      background: rgba(11, 17, 32, 0.8);
+      padding: 5px 9px;
       border-radius: 6px;
       pointer-events: none;
     }
@@ -209,7 +244,7 @@
       font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
       font-size: 0.78rem;
       color: #cbd5e1;
-      max-height: 250px;
+      max-height: 240px;
       overflow: auto;
       line-height: 1.4;
     }
@@ -278,19 +313,6 @@
         </div>
       </div>
 
-      <div class="section-title">Innenfächer (Optional)</div>
-
-      <div class="grid-2">
-        <div class="field">
-          <div class="field-row"><span>Fächer X</span><span class="val" id="val_faecherX">1</span></div>
-          <input type="range" id="faecherX" min="1" max="5" step="1" value="1">
-        </div>
-        <div class="field">
-          <div class="field-row"><span>Fächer Y</span><span class="val" id="val_faecherY">1</span></div>
-          <input type="range" id="faecherY" min="1" max="5" step="1" value="1">
-        </div>
-      </div>
-
       <div class="actions">
         <button class="primary" onclick="downloadSTL()">⬇ STL direkt herunterladen (Wasserdicht)</button>
         <button onclick="downloadSCAD()">⬇ OpenSCAD-Datei (.scad) speichern</button>
@@ -299,13 +321,31 @@
 
     <section class="workspace">
       <div class="canvas-card">
+        <div class="canvas-toolbar">
+          <div class="tool-group">
+            <span class="tool-label">Grafik-Modus:</span>
+            <button class="tool-btn active" id="modeOrbit" onclick="setInteractionMode('orbit')">🔄 Drehen / Zoom</button>
+            <button class="tool-btn" id="modeWalls" onclick="setInteractionMode('walls')">↔ Wände schieben</button>
+          </div>
+          <div class="tool-group">
+            <span class="tool-label">Teiler X:</span>
+            <button class="tool-btn" onclick="addDivider('x')">+ X</button>
+            <button class="tool-btn" onclick="removeDivider('x')">− X</button>
+            <span class="tool-label" style="margin-left:6px;">Teiler Y:</span>
+            <button class="tool-btn" onclick="addDivider('y')">+ Y</button>
+            <button class="tool-btn" onclick="removeDivider('y')">− Y</button>
+            <button class="tool-btn" onclick="resetDividers()">Gleichmäßig</button>
+          </div>
+        </div>
         <canvas id="previewCanvas"></canvas>
-        <div class="canvas-hint">Maus ziehen: Drehen · Mausrad: Zoom · Boden &amp; Wände verzahnt</div>
+        <div class="canvas-hint" id="canvasHint">
+          Modus „Drehen / Zoom“: Ziehen = Drehen, Scrollen = Zoom · Gelbe Punkte auf Trennwänden lassen sich direkt schieben
+        </div>
       </div>
 
       <div class="code-card">
         <div class="code-head">
-          <h2>Generierter OpenSCAD-Code (Manifold / Boden verschmolzen)</h2>
+          <h2>Generierter OpenSCAD-Code (Manifold / Boden &amp; Wände verzahnt)</h2>
           <button onclick="copySCAD()" style="padding:5px 10px;font-size:0.78rem;">Code kopieren</button>
         </div>
         <pre id="scadOutput"></pre>
@@ -314,12 +354,21 @@
   </main>
 
   <script>
-    const IDS = ["breite", "tiefe", "hoehe", "wand", "boden", "wabeD", "steg", "randUnten", "randOben", "faecherX", "faecherY"];
+    const IDS = ["breite", "tiefe", "hoehe", "wand", "boden", "wabeD", "steg", "randUnten", "randOben"];
+
+    // Relative Positionen (0..1) der Trennwände innerhalb des Innenraums
+    let dividersX = [];
+    let dividersY = [];
+
+    let interactionMode = "orbit"; // 'orbit' | 'walls'
     let rotX = 0.62;
     let rotZ = -0.65;
     let zoom = 1.0;
-    let dragging = false;
+
+    let isDragging = false;
+    let draggedDivider = null; // { axis: 'x' | 'y', index: number }
     let lastMouse = { x: 0, y: 0 };
+    let projectedHandles = [];
 
     function getParams() {
       return {
@@ -332,9 +381,55 @@
         steg: parseFloat(document.getElementById("steg").value),
         randUnten: parseFloat(document.getElementById("randUnten").value),
         randOben: parseFloat(document.getElementById("randOben").value),
-        faecherX: parseInt(document.getElementById("faecherX").value, 10),
-        faecherY: parseInt(document.getElementById("faecherY").value, 10)
+        dividersX: [...dividersX],
+        dividersY: [...dividersY]
       };
+    }
+
+    function setInteractionMode(mode) {
+      interactionMode = mode;
+      document.getElementById("modeOrbit").classList.toggle("active", mode === "orbit");
+      document.getElementById("modeWalls").classList.toggle("active", mode === "walls");
+      const canvas = document.getElementById("previewCanvas");
+      canvas.classList.toggle("mode-dividers", mode === "walls");
+      document.getElementById("canvasHint").textContent = mode === "walls"
+        ? "Modus „Wände schieben“: Gelbe Trennwand-Griffe direkt mit der Maus ziehen · +X / +Y fügt neue Wände ein"
+        : "Modus „Drehen / Zoom“: Ziehen = Drehen, Scrollen = Zoom · Gelbe Griffe an Trennwänden sind jederzeit verschiebbar";
+    }
+
+    function redistributeEvenly(arr) {
+      const n = arr.length;
+      for (let i = 0; i < n; i++) {
+        arr[i] = (i + 1) / (n + 1);
+      }
+    }
+
+    function addDivider(axis) {
+      if (axis === "x" && dividersX.length < 6) {
+        dividersX.push(0.5);
+        redistributeEvenly(dividersX);
+      } else if (axis === "y" && dividersY.length < 6) {
+        dividersY.push(0.5);
+        redistributeEvenly(dividersY);
+      }
+      updateAll();
+    }
+
+    function removeDivider(axis) {
+      if (axis === "x" && dividersX.length > 0) {
+        dividersX.pop();
+        redistributeEvenly(dividersX);
+      } else if (axis === "y" && dividersY.length > 0) {
+        dividersY.pop();
+        redistributeEvenly(dividersY);
+      }
+      updateAll();
+    }
+
+    function resetDividers() {
+      redistributeEvenly(dividersX);
+      redistributeEvenly(dividersY);
+      updateAll();
     }
 
     function updateLabels(p) {
@@ -347,8 +442,6 @@
       document.getElementById("val_steg").textContent = `${p.steg.toFixed(1)} mm`;
       document.getElementById("val_randUnten").textContent = `${p.randUnten.toFixed(1)} mm`;
       document.getElementById("val_randOben").textContent = `${p.randOben.toFixed(1)} mm`;
-      document.getElementById("val_faecherX").textContent = p.faecherX;
-      document.getElementById("val_faecherY").textContent = p.faecherY;
 
       const badge = document.getElementById("plateBadge");
       if (p.breite <= 250 && p.tiefe <= 250 && p.hoehe <= 250) {
@@ -361,6 +454,11 @@
     }
 
     function buildOpenSCAD(p) {
+      const inB = (p.breite - 2 * p.wand).toFixed(2);
+      const inT = (p.tiefe - 2 * p.wand).toFixed(2);
+      const relXList = p.dividersX.map(v => v.toFixed(4)).join(", ");
+      const relYList = p.dividersY.map(v => v.toFixed(4)).join(", ");
+
       return `// ==========================================
 // PARAMETRISCHE WABEN-KISTE (WASSERDICHT)
 // Generiert mit Waben-Kisten Studio
@@ -380,13 +478,12 @@ waben_steg = ${p.steg.toFixed(1)};
 rand_unten = ${p.randUnten.toFixed(1)};
 rand_oben = ${p.randOben.toFixed(1)};
 
-/* [Innenfächer] */
-faecher_x = ${p.faecherX};
-faecher_y = ${p.faecherY};
+/* [Freie Trennwände (relativ 0..1 im Innenraum)] */
+trenner_x_rel = [${relXList}];
+trenner_y_rel = [${relYList}];
 trennwand_dicke = 1.6;
 
 /* [Ansicht & Export] */
-// 1 = Komplette Kiste, 2 = Nur Boden, 3 = Nur Rahmen
 teil_auswahl = 1; // [1:Komplette Kiste, 2:Boden, 3:Rahmen]
 
 $fn = 32;
@@ -415,12 +512,10 @@ module bodenplatte() {
 
 module waende_mit_waben() {
     difference() {
-        // Durchgehender Grundkörper ab z=0 (verhindert Spalt zwischen Boden & Wand)
         linear_extrude(height = hoehe) {
             abgerundetes_rechteck(breite, tiefe, eckradius);
         }
 
-        // Innenraum startet exakt auf boden_dicke
         translate([wandstaerke, wandstaerke, boden_dicke]) {
             linear_extrude(height = hoehe) {
                 innen_r = max(0.5, eckradius - wandstaerke);
@@ -428,30 +523,25 @@ module waende_mit_waben() {
             }
         }
 
-        // Waben-Löcher bleiben oberhalb von (boden_dicke + rand_unten)
         waben_ausschnitte();
     }
 }
 
 module innen_teiler() {
-    innen_b = breite - 2 * wandstaerke;
-    innen_t = tiefe - 2 * wandstaerke;
+    innen_b = ${inB};
+    innen_t = ${inT};
     teiler_h = hoehe - boden_dicke;
 
-    // Trennwände tauchen 0.2 mm in den Boden ein für maximale Haftung
-    if (faecher_x > 1) {
-        for (i = [1 : faecher_x - 1]) {
-            pos_x = wandstaerke + (innen_b / faecher_x) * i - trennwand_dicke / 2;
-            translate([pos_x, wandstaerke - 0.2, boden_dicke - 0.2])
-                cube([trennwand_dicke, innen_t + 0.4, teiler_h + 0.2]);
-        }
+    for (rx = trenner_x_rel) {
+        pos_x = wandstaerke + rx * innen_b - trennwand_dicke / 2;
+        translate([pos_x, wandstaerke - 0.2, boden_dicke - 0.2])
+            cube([trennwand_dicke, innen_t + 0.4, teiler_h + 0.2]);
     }
-    if (faecher_y > 1) {
-        for (j = [1 : faecher_y - 1]) {
-            pos_y = wandstaerke + (innen_t / faecher_y) * j - trennwand_dicke / 2;
-            translate([wandstaerke - 0.2, pos_y, boden_dicke - 0.2])
-                cube([innen_b + 0.4, trennwand_dicke, teiler_h + 0.2]);
-        }
+
+    for (ry = trenner_y_rel) {
+        pos_y = wandstaerke + ry * innen_t - trennwand_dicke / 2;
+        translate([wandstaerke - 0.2, pos_y, boden_dicke - 0.2])
+            cube([innen_b + 0.4, trennwand_dicke, teiler_h + 0.2]);
     }
 }
 
@@ -504,7 +594,6 @@ module abgerundetes_rechteck(x, y, r) {
 }`;
     }
 
-    // --- WASSERDICHTER STL-GENERATOR (BOX-GEOMETRIE + WABEN-RAHMEN + FÄCHER) ---
     function generateWatertightTriangles(p) {
       const tris = [];
       const B = p.breite, T = p.tiefe, H = p.hoehe;
@@ -514,67 +603,57 @@ module abgerundetes_rechteck(x, y, r) {
         if (x1 <= x0 || y1 <= y0 || z1 <= z0) return;
         const p000 = [x0, y0, z0], p100 = [x1, y0, z0], p110 = [x1, y1, z0], p010 = [x0, y1, z0];
         const p001 = [x0, y0, z1], p101 = [x1, y0, z1], p111 = [x1, y1, z1], p011 = [x0, y1, z1];
-        // Unten & Oben
         tris.push([p000, p010, p110], [p000, p110, p100]);
         tris.push([p001, p101, p111], [p001, p111, p011]);
-        // Vorne & Hinten
         tris.push([p000, p100, p101], [p000, p101, p001]);
         tris.push([p010, p011, p111], [p010, p111, p110]);
-        // Links & Rechts
         tris.push([p000, p001, p011], [p000, p011, p010]);
         tris.push([p100, p110, p111], [p100, p111, p101]);
       }
 
-      // 1. Massiver Boden (z = 0 bis F)
+      // 1. Massiver Boden
       addBox(0, 0, 0, B, T, F);
 
-      // 2. Vier massive Eckpfosten + unterer & oberer Rahmen (überlappen 0.05 mm in den Boden)
       const zBase = F - 0.05;
       const zWabeStart = F + p.randUnten;
       const zWabeEnd = Math.max(zWabeStart, H - p.randOben);
 
-      // Unterer Wandring (vollständig geschlossen rundum)
+      // Unterer & oberer geschlossener Wandring
       addBox(0, 0, zBase, B, W, zWabeStart);
       addBox(0, T - W, zBase, B, T, zWabeStart);
       addBox(0, W, zBase, W, T - W, zWabeStart);
       addBox(B - W, W, zBase, B, T - W, zWabeStart);
 
-      // Oberer Wandring (vollständig geschlossen rundum)
       addBox(0, 0, zWabeEnd, B, W, H);
       addBox(0, T - W, zWabeEnd, B, T, H);
       addBox(0, W, zWabeEnd, W, T - W, H);
       addBox(B - W, W, zWabeEnd, B, T - W, H);
 
-      // Vier Eckpfeiler zwischen unterem & oberem Ring
+      // Eckpfeiler
       const cornerW = Math.max(W + 2, p.steg + 2);
       addBox(0, 0, zWabeStart, cornerW, cornerW, zWabeEnd);
       addBox(B - cornerW, 0, zWabeStart, B, cornerW, zWabeEnd);
       addBox(0, T - cornerW, zWabeStart, cornerW, T, zWabeEnd);
       addBox(B - cornerW, T - cornerW, zWabeStart, B, T, zWabeEnd);
 
-      // Waben-Gitter-Stege in X-Wänden (Vorder- und Rückwand)
+      // Waben-Gitter-Stege
       buildWallLatticeX(p, cornerW, B - cornerW, zWabeStart, zWabeEnd, 0, W, addBox);
       buildWallLatticeX(p, cornerW, B - cornerW, zWabeStart, zWabeEnd, T - W, T, addBox);
-
-      // Waben-Gitter-Stege in Y-Wänden (Links und Rechts)
       buildWallLatticeY(p, cornerW, T - cornerW, zWabeStart, zWabeEnd, 0, W, addBox);
       buildWallLatticeY(p, cornerW, T - cornerW, zWabeStart, zWabeEnd, B - W, B, addBox);
 
-      // 3. Innenfächer (greifen 0.05 mm in den Boden und in die Wände ein)
+      // Freie Trennwände (X und Y)
       const tw = 1.6;
       const inB = B - 2 * W;
       const inT = T - 2 * W;
-      if (p.faecherX > 1) {
-        for (let i = 1; i < p.faecherX; i++) {
-          const px = W + (inB / p.faecherX) * i - tw / 2;
-          addBox(px, W - 0.05, zBase, px + tw, T - W + 0.05, H);
-        }
+
+      for (const rx of p.dividersX) {
+        const cx = W + rx * inB;
+        addBox(cx - tw / 2, W - 0.05, zBase, cx + tw / 2, T - W + 0.05, H);
       }
-      if (p.faecherY > 1) {
-        for (let j = 1; j < p.faecherY; j++) {
-          const py = W + (inT / p.faecherY) * j - tw / 2;
-          addBox(W - 0.05, py, zBase, B - W + 0.05, py + tw, H);
-        }
+      for (const ry of p.dividersY) {
+        const cy = W + ry * inT;
+        addBox(W - 0.05, cy - tw / 2, zBase, B - W + 0.05, cy + tw / 2, H);
       }
 
       return tris;
@@ -592,12 +671,10 @@ module abgerundetes_rechteck(x, y, r) {
       const dz = spanZ / rows;
       const halfSteg = p.steg / 2;
 
-      // Horizontale Stege
       for (let r = 1; r < rows; r++) {
         const z = z0 + r * dz;
         addBox(x0, y0, z - halfSteg, x1, y1, z + halfSteg);
       }
-      // Versetzte vertikale/diagonale Wabenstege pro Reihe
       for (let r = 0; r < rows; r++) {
         const rz0 = z0 + r * dz;
         const rz1 = z0 + (r + 1) * dz;
@@ -683,7 +760,9 @@ module abgerundetes_rechteck(x, y, r) {
       URL.revokeObjectURL(url);
     }
 
-    // --- 3D-CANVAS-VORSCHAU ---
+    // --- 3D-CANVAS-VORSCHAU MIT DIREKTEN TRENNWAND-GRIFFEN ---
+    let currentProjectFn = null;
+
     function drawPreview() {
       const canvas = document.getElementById("previewCanvas");
       const rect = canvas.getBoundingClientRect();
@@ -696,10 +775,11 @@ module abgerundetes_rechteck(x, y, r) {
       const w = rect.width;
       const h = rect.height;
       ctx.clearRect(0, 0, w, h);
+      projectedHandles = [];
 
       const p = getParams();
       const maxDim = Math.max(p.breite, p.tiefe, p.hoehe);
-      const scale = (Math.min(w, h) * 0.56 / maxDim) * zoom;
+      const scale = (Math.min(w, h) * 0.55 / maxDim) * zoom;
 
       function project(x, y, z) {
         const cx = x - p.breite / 2;
@@ -716,6 +796,7 @@ module abgerundetes_rechteck(x, y, r) {
 
         return [w / 2 + rx * scale, h / 2 - rz2 * scale, ry2];
       }
+      currentProjectFn = project;
 
       function drawLine3D(a, b, color, width = 1) {
         const pa = project(a[0], a[1], a[2]);
@@ -743,11 +824,11 @@ module abgerundetes_rechteck(x, y, r) {
 
       const B = p.breite, T = p.tiefe, H = p.hoehe, F = p.boden, W = p.wand;
 
-      // Massiver Boden hervorgehoben (zeigt direkte Verbindung zu den Wänden)
+      // Boden
       drawQuad3D([[0, 0, 0], [B, 0, 0], [B, T, 0], [0, T, 0]], "rgba(56, 189, 248, 0.14)", "#38bdf8");
-      drawQuad3D([[0, 0, F], [B, 0, F], [B, T, F], [0, T, F]], "rgba(34, 197, 94, 0.18)", "#22c55e");
+      drawQuad3D([[0, 0, F], [B, 0, F], [B, T, F], [0, T, F]], "rgba(34, 197, 94, 0.16)", "#22c55e");
 
-      // Außenkanten der Wände ab z=0 bis H
+      // Außenkanten
       const bottom = [[0,0,0],[B,0,0],[B,T,0],[0,T,0]];
       const topOut = [[0,0,H],[B,0,H],[B,T,H],[0,T,H]];
       const topIn  = [[W,W,H],[B-W,W,H],[B-W,T-W,H],[W,T-W,H]];
@@ -760,7 +841,7 @@ module abgerundetes_rechteck(x, y, r) {
         drawLine3D([topIn[i][0], topIn[i][1], F], topIn[i], "rgba(148,163,184,0.45)", 1);
       }
 
-      // Waben-Symbolik auf Vorder- und Seitenwand
+      // Wabenmuster auf Vorderwand
       const z0 = F + p.randUnten;
       const z1 = H - p.randOben;
       if (z1 - z0 > p.wabeD) {
@@ -769,7 +850,6 @@ module abgerundetes_rechteck(x, y, r) {
         const dz = (p.wabeD + p.steg) * 0.75;
         const cols = Math.floor((B - 2 * W - p.wabeD) / dx) + 1;
         const rows = Math.floor((z1 - z0 - p.wabeD) / dz) + 1;
-
         for (let row = 0; row < rows; row++) {
           for (let col = 0; col < cols; col++) {
             const shift = (row % 2 === 1) ? dx / 2 : 0;
@@ -782,7 +862,7 @@ module abgerundetes_rechteck(x, y, r) {
                 drawLine3D(
                   [cx + r * Math.cos(a1), 0, cz + r * Math.sin(a1)],
                   [cx + r * Math.cos(a2), 0, cz + r * Math.sin(a2)],
-                  "rgba(56, 189, 248, 0.65)",
+                  "rgba(56, 189, 248, 0.55)",
                   1
                 );
               }
@@ -791,17 +871,38 @@ module abgerundetes_rechteck(x, y, r) {
         }
       }
 
-      // Innenfächer zeichnen
+      // Trennwände X (vertikale Wände entlang Y) & Griffe oben
       const inB = B - 2 * W;
       const inT = T - 2 * W;
-      for (let i = 1; i < p.faecherX; i++) {
-        const px = W + (inB / p.faecherX) * i;
-        drawQuad3D([[px, W, F], [px, T - W, F], [px, T - W, H], [px, W, H]], "rgba(56,189,248,0.12)", "#38bdf8");
-      }
-      for (let j = 1; j < p.faecherY; j++) {
-        const py = W + (inT / p.faecherY) * j;
-        drawQuad3D([[W, py, F], [B - W, py, F], [B - W, py, H], [W, py, H]], "rgba(56,189,248,0.12)", "#38bdf8");
-      }
+
+      p.dividersX.forEach((rx, idx) => {
+        const px = W + rx * inB;
+        drawQuad3D([[px, W, F], [px, T - W, F], [px, T - W, H], [px, W, H]], "rgba(251, 191, 36, 0.14)", "#fbbf24");
+        const hp = project(px, T - W, H);
+        projectedHandles.push({ axis: "x", index: idx, sx: hp[0], sy: hp[1] });
+        ctx.beginPath();
+        ctx.arc(hp[0], hp[1], 7, 0, Math.PI * 2);
+        ctx.fillStyle = "#fbbf24";
+        ctx.fill();
+        ctx.strokeStyle = "#0b1120";
+        ctx.lineWidth = 2;
+        ctx.stroke();
+      });
+
+      // Trennwände Y (horizontale Wände entlang X) & Griffe rechts
+      p.dividersY.forEach((ry, idx) => {
+        const py = W + ry * inT;
+        drawQuad3D([[W, py, F], [B - W, py, F], [B - W, py, H], [W, py, H]], "rgba(56, 189, 248, 0.16)", "#38bdf8");
+        const hp = project(B - W, py, H);
+        projectedHandles.push({ axis: "y", index: idx, sx: hp[0], sy: hp[1] });
+        ctx.beginPath();
+        ctx.arc(hp[0], hp[1], 7, 0, Math.PI * 2);
+        ctx.fillStyle = "#38bdf8";
+        ctx.fill();
+        ctx.strokeStyle = "#0b1120";
+        ctx.lineWidth = 2;
+        ctx.stroke();
+      });
     }
 
     function updateAll() {
@@ -814,18 +915,72 @@ module abgerundetes_rechteck(x, y, r) {
     IDS.forEach(id => document.getElementById(id).addEventListener("input", updateAll));
 
     const canvas = document.getElementById("previewCanvas");
+
+    function findHandleAt(clientX, clientY) {
+      const rect = canvas.getBoundingClientRect();
+      const x = clientX - rect.left;
+      const y = clientY - rect.top;
+      for (const h of projectedHandles) {
+        if (Math.hypot(h.sx - x, h.sy - y) <= 13) {
+          return h;
+        }
+      }
+      return null;
+    }
+
     canvas.addEventListener("mousedown", e => {
-      dragging = true;
+      const hit = findHandleAt(e.clientX, e.clientY);
+      if (hit) {
+        draggedDivider = { axis: hit.axis, index: hit.index };
+        canvas.classList.add("dragging-wall");
+        return;
+      }
+      isDragging = true;
       lastMouse = { x: e.clientX, y: e.clientY };
     });
-    window.addEventListener("mouseup", () => { dragging = false; });
+
+    window.addEventListener("mouseup", () => {
+      isDragging = false;
+      draggedDivider = null;
+      canvas.classList.remove("dragging-wall");
+    });
+
     window.addEventListener("mousemove", e => {
-      if (!dragging) return;
+      if (draggedDivider) {
+        const p = getParams();
+        const maxDim = Math.max(p.breite, p.tiefe, p.hoehe);
+        const rect = canvas.getBoundingClientRect();
+        const scale = (Math.min(rect.width, rect.height) * 0.55 / maxDim) * zoom;
+
+        const dxScreen = e.movementX / scale;
+        const dyScreen = -e.movementY / scale;
+        const cosZ = Math.cos(rotZ), sinZ = Math.sin(rotZ);
+        const cosX = Math.cos(rotX), sinX = Math.sin(rotX);
+
+        // Grobe Rückprojektion der Bildschirmbewegung in X/Y-Kistenkoordinaten
+        const worldDx = (dxScreen * cosZ + dyScreen * sinZ / Math.max(0.25, cosX));
+        const worldDy = (-dxScreen * sinZ + dyScreen * cosZ / Math.max(0.25, cosX));
+
+        if (draggedDivider.axis === "x") {
+          const inB = Math.max(10, p.breite - 2 * p.wand);
+          const nextVal = dividersX[draggedDivider.index] + worldDx / inB;
+          dividersX[draggedDivider.index] = Math.max(0.08, Math.min(0.92, nextVal));
+        } else {
+          const inT = Math.max(10, p.tiefe - 2 * p.wand);
+          const nextVal = dividersY[draggedDivider.index] + worldDy / inT;
+          dividersY[draggedDivider.index] = Math.max(0.08, Math.min(0.92, nextVal));
+        }
+        updateAll();
+        return;
+      }
+
+      if (!isDragging) return;
       rotZ += (e.clientX - lastMouse.x) * 0.01;
       rotX = Math.max(0.1, Math.min(1.45, rotX + (e.clientY - lastMouse.y) * 0.01));
       lastMouse = { x: e.clientX, y: e.clientY };
       drawPreview();
     });
+
     canvas.addEventListener("wheel", e => {
       e.preventDefault();
       zoom = Math.max(0.5, Math.min(2.2, zoom - e.deltaY * 0.001));
